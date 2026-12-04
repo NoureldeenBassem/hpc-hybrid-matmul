@@ -131,6 +131,22 @@ so it always fails this check. The CPU versions (sequential, OpenMP, MPI and
 MPI+OpenMP) add the terms in the same order, so their results are also
 **bit-for-bit identical**: `compare_accuracy` reports `identical_to_seq = 100%`.
 
+### Independent check against NumPy
+
+`scripts/check_numpy.py` rebuilds A and B in Python from the same generator,
+multiplies them with NumPy (OpenBLAS, which shares no code with this project)
+and compares the rows each program wrote with `--dump`:
+
+```bash
+./bin/seq_matmul -n 2000 --dump seq.bin      # same for every other program
+python3 scripts/check_numpy.py *.bin
+```
+
+All seven runs (sequential, OpenMP, MPI p2p, MPI collectives, CUDA,
+MPI+OpenMP, MPI+CUDA) agree with NumPy to a relative error of 1.5e-15, well
+inside the rounding-error bound (`results/numpy_check.txt`). The same script
+reports `FAILED` if one entry is changed by only 1e-9.
+
 ## 4. Reproducing every experiment of the report
 
 ```bash
