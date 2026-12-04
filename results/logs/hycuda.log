@@ -1,0 +1,266 @@
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/hybrid_mpi_cuda -n 4000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 1 MPI processes, 1 GPU(s) on this node, 1 process(es) per node
+ distribution    : 0.0000 s   gather: 0.0000 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=4000  procs=1  threads=1  block=32
+ total time      :     1.1605 s   (110.30 GFLOP/s)
+ compute time    :     1.1605 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ H2D/kernel/D2H  :   0.0404 /   0.6599 /   0.4477 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_cuda,tiled,double,4000,1,1,32,1.160500,1.160451,0.000049,0.040398,0.659875,0.447665,110.2973,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/hybrid_mpi_cuda -n 4000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 1 MPI processes, 1 GPU(s) on this node, 1 process(es) per node
+ distribution    : 0.0000 s   gather: 0.0000 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=4000  procs=1  threads=1  block=32
+ total time      :     1.3704 s   (93.40 GFLOP/s)
+ compute time    :     1.3704 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ H2D/kernel/D2H  :   0.0380 /   0.7080 /   0.6134 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_cuda,tiled,double,4000,1,1,32,1.370400,1.370391,0.000009,0.037960,0.707956,0.613413,93.4034,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/hybrid_mpi_cuda -n 4000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 1 MPI processes, 1 GPU(s) on this node, 1 process(es) per node
+ distribution    : 0.0000 s   gather: 0.0000 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=4000  procs=1  threads=1  block=32
+ total time      :     0.9914 s   (129.11 GFLOP/s)
+ compute time    :     0.9914 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ H2D/kernel/D2H  :   0.0368 /   0.6337 /   0.3115 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_cuda,tiled,double,4000,1,1,32,0.991377,0.991367,0.000010,0.036794,0.633651,0.311473,129.1134,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/hybrid_mpi_cuda -n 4000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 2 MPI processes, 1 GPU(s) on this node, 2 process(es) per node
+ distribution    : 0.5191 s   gather: 0.0525 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=4000  procs=2  threads=1  block=32
+ total time      :     1.5093 s   (84.81 GFLOP/s)
+ compute time    :     0.9377 s
+ comm time       :     0.5717 s   (comm/comp = 0.6097)
+ H2D/kernel/D2H  :   0.0453 /   0.8077 /   0.0764 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_cuda,tiled,double,4000,2,1,32,1.509333,0.937656,0.571676,0.045349,0.807674,0.076367,84.8057,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/hybrid_mpi_cuda -n 4000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 2 MPI processes, 1 GPU(s) on this node, 2 process(es) per node
+ distribution    : 0.0622 s   gather: 0.0375 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=4000  procs=2  threads=1  block=32
+ total time      :     0.9945 s   (128.71 GFLOP/s)
+ compute time    :     0.8948 s
+ comm time       :     0.0997 s   (comm/comp = 0.1114)
+ H2D/kernel/D2H  :   0.0462 /   0.8062 /   0.0334 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_cuda,tiled,double,4000,2,1,32,0.994492,0.894832,0.099661,0.046234,0.806167,0.033401,128.7089,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/hybrid_mpi_cuda -n 4000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 2 MPI processes, 1 GPU(s) on this node, 2 process(es) per node
+ distribution    : 0.0635 s   gather: 0.0800 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=4000  procs=2  threads=1  block=32
+ total time      :     1.0189 s   (125.62 GFLOP/s)
+ compute time    :     0.8755 s
+ comm time       :     0.1435 s   (comm/comp = 0.1639)
+ H2D/kernel/D2H  :   0.0427 /   0.8008 /   0.0267 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_cuda,tiled,double,4000,2,1,32,1.018933,0.875458,0.143475,0.042668,0.800778,0.026678,125.6216,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/hybrid_mpi_cuda -n 4000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 4 MPI processes, 1 GPU(s) on this node, 4 process(es) per node
+ distribution    : 0.1959 s   gather: 0.0616 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=4000  procs=4  threads=1  block=32
+ total time      :     1.2434 s   (102.94 GFLOP/s)
+ compute time    :     0.9859 s
+ comm time       :     0.2575 s   (comm/comp = 0.2612)
+ H2D/kernel/D2H  :   0.0784 /   0.8640 /   0.0273 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_cuda,tiled,double,4000,4,1,32,1.243431,0.985911,0.257519,0.078397,0.863959,0.027326,102.9410,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/hybrid_mpi_cuda -n 4000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 4 MPI processes, 1 GPU(s) on this node, 4 process(es) per node
+ distribution    : 0.1616 s   gather: 0.0423 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=4000  procs=4  threads=1  block=32
+ total time      :     1.1759 s   (108.85 GFLOP/s)
+ compute time    :     0.9720 s
+ comm time       :     0.2039 s   (comm/comp = 0.2098)
+ H2D/kernel/D2H  :   0.0709 /   0.8649 /   0.0196 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_cuda,tiled,double,4000,4,1,32,1.175901,0.971978,0.203923,0.070898,0.864927,0.019570,108.8527,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/hybrid_mpi_cuda -n 4000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 4 MPI processes, 1 GPU(s) on this node, 4 process(es) per node
+ distribution    : 0.1588 s   gather: 0.0314 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=4000  procs=4  threads=1  block=32
+ total time      :     1.1607 s   (110.28 GFLOP/s)
+ compute time    :     0.9705 s
+ comm time       :     0.1902 s   (comm/comp = 0.1960)
+ H2D/kernel/D2H  :   0.0685 /   0.8681 /   0.0179 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_cuda,tiled,double,4000,4,1,32,1.160731,0.970522,0.190209,0.068534,0.868133,0.017891,110.2754,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/hybrid_mpi_cuda -n 8000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 1 MPI processes, 1 GPU(s) on this node, 1 process(es) per node
+ distribution    : 0.0000 s   gather: 0.0000 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=8000  procs=1  threads=1  block=32
+ total time      :     5.6010 s   (182.83 GFLOP/s)
+ compute time    :     5.6010 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ H2D/kernel/D2H  :   0.1334 /   5.1239 /   0.3062 s
+ checksum        : -1.282814392120315e+05
+ verification    : PASSED (max rel. error 1.601e-16)
+CSV,hybrid_cuda,tiled,double,8000,1,1,32,5.600971,5.600958,0.000012,0.133410,5.123907,0.306206,182.8254,-1.282814392120315e+05,1.6006e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/hybrid_mpi_cuda -n 8000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 2 MPI processes, 1 GPU(s) on this node, 2 process(es) per node
+ distribution    : 0.3192 s   gather: 0.1309 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=8000  procs=2  threads=1  block=32
+ total time      :     7.1894 s   (142.43 GFLOP/s)
+ compute time    :     6.7393 s
+ comm time       :     0.4501 s   (comm/comp = 0.0668)
+ H2D/kernel/D2H  :   0.1785 /   6.3868 /   0.1458 s
+ checksum        : -1.282814392120315e+05
+ verification    : PASSED (max rel. error 1.601e-16)
+CSV,hybrid_cuda,tiled,double,8000,2,1,32,7.189422,6.739306,0.450116,0.178498,6.386819,0.145791,142.4315,-1.282814392120315e+05,1.6006e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/hybrid_mpi_cuda -n 8000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 4 MPI processes, 1 GPU(s) on this node, 4 process(es) per node
+ distribution    : 0.9476 s   gather: 0.2255 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=8000  procs=4  threads=1  block=32
+ total time      :     8.4386 s   (121.35 GFLOP/s)
+ compute time    :     7.2655 s
+ comm time       :     1.1731 s   (comm/comp = 0.1615)
+ H2D/kernel/D2H  :   0.2982 /   6.8078 /   0.1198 s
+ checksum        : -1.282814392120315e+05
+ verification    : PASSED (max rel. error 1.601e-16)
+CSV,hybrid_cuda,tiled,double,8000,4,1,32,8.438605,7.265518,1.173087,0.298194,6.807834,0.119795,121.3471,-1.282814392120315e+05,1.6006e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/hybrid_mpi_cuda -n 10000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 1 MPI processes, 1 GPU(s) on this node, 1 process(es) per node
+ distribution    : 0.0000 s   gather: 0.0000 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=10000  procs=1  threads=1  block=32
+ total time      :    10.7510 s   (186.03 GFLOP/s)
+ compute time    :    10.7510 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ H2D/kernel/D2H  :   0.2098 /  10.0205 /   0.4557 s
+ checksum        : 2.191739806368688e+05
+ verification    : PASSED (max rel. error 1.104e-16)
+CSV,hybrid_cuda,tiled,double,10000,1,1,32,10.751009,10.750988,0.000022,0.209770,10.020547,0.455689,186.0290,2.191739806368688e+05,1.1037e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/hybrid_mpi_cuda -n 10000 -b 32
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ layout          : 2 MPI processes, 1 GPU(s) on this node, 2 process(es) per node
+ distribution    : 0.5831 s   gather: 0.2170 s
+----------------------------------------------------------
+ version   : hybrid_cuda (tiled)  precision=double
+ N=10000  procs=2  threads=1  block=32
+ total time      :    13.9730 s   (143.13 GFLOP/s)
+ compute time    :    13.1729 s
+ comm time       :     0.8001 s   (comm/comp = 0.0607)
+ H2D/kernel/D2H  :   0.2852 /  12.5389 /   0.2798 s
+ checksum        : 2.191739806368688e+05
+ verification    : PASSED (max rel. error 1.104e-16)
+CSV,hybrid_cuda,tiled,double,10000,2,1,32,13.973049,13.172928,0.800120,0.285214,12.538935,0.279833,143.1327,2.191739806368688e+05,1.1037e-16,1

@@ -1,0 +1,312 @@
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 -x OMP_NUM_THREADS=12 ./bin/hybrid_mpi_omp -n 4000 -t 12
+ layout          : 1 MPI processes x 12 OpenMP threads = 12 cores
+ distribution    : 0.0000 s   gather: 0.0000 s
+ compute max/min : 1.3567 / 1.3567 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.3568 s   (94.34 GFLOP/s)
+ compute time    :     1.3567 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,1,12,0,1.356759,1.356744,0.000015,0.000000,0.000000,0.000000,94.3425,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 -x OMP_NUM_THREADS=12 ./bin/hybrid_mpi_omp -n 4000 -t 12
+ layout          : 1 MPI processes x 12 OpenMP threads = 12 cores
+ distribution    : 0.0000 s   gather: 0.0000 s
+ compute max/min : 1.3705 / 1.3705 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.3705 s   (93.40 GFLOP/s)
+ compute time    :     1.3705 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,1,12,0,1.370516,1.370498,0.000018,0.000000,0.000000,0.000000,93.3955,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 -x OMP_NUM_THREADS=12 ./bin/hybrid_mpi_omp -n 4000 -t 12
+ layout          : 1 MPI processes x 12 OpenMP threads = 12 cores
+ distribution    : 0.0000 s   gather: 0.0000 s
+ compute max/min : 1.3089 / 1.3089 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.3089 s   (97.79 GFLOP/s)
+ compute time    :     1.3089 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,1,12,0,1.308918,1.308895,0.000023,0.000000,0.000000,0.000000,97.7907,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 -x OMP_NUM_THREADS=6 ./bin/hybrid_mpi_omp -n 4000 -t 6
+ layout          : 2 MPI processes x 6 OpenMP threads = 12 cores
+ distribution    : 0.0667 s   gather: 0.0338 s
+ compute max/min : 1.4067 / 1.3899 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=2  threads=6  block=0
+ total time      :     1.5073 s   (84.92 GFLOP/s)
+ compute time    :     1.4068 s
+ comm time       :     0.1006 s   (comm/comp = 0.0715)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,2,6,0,1.507310,1.406760,0.100550,0.000000,0.000000,0.000000,84.9195,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 -x OMP_NUM_THREADS=6 ./bin/hybrid_mpi_omp -n 4000 -t 6
+ layout          : 2 MPI processes x 6 OpenMP threads = 12 cores
+ distribution    : 0.0563 s   gather: 0.0290 s
+ compute max/min : 1.4902 / 1.4845 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=2  threads=6  block=0
+ total time      :     1.5755 s   (81.24 GFLOP/s)
+ compute time    :     1.4902 s
+ comm time       :     0.0853 s   (comm/comp = 0.0573)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,2,6,0,1.575506,1.490177,0.085329,0.000000,0.000000,0.000000,81.2437,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 -x OMP_NUM_THREADS=6 ./bin/hybrid_mpi_omp -n 4000 -t 6
+ layout          : 2 MPI processes x 6 OpenMP threads = 12 cores
+ distribution    : 0.0693 s   gather: 0.0344 s
+ compute max/min : 1.3531 / 1.3007 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=2  threads=6  block=0
+ total time      :     1.4568 s   (87.86 GFLOP/s)
+ compute time    :     1.3531 s
+ comm time       :     0.1037 s   (comm/comp = 0.0766)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,2,6,0,1.456829,1.353118,0.103711,0.000000,0.000000,0.000000,87.8621,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 3 -x OMP_NUM_THREADS=4 ./bin/hybrid_mpi_omp -n 4000 -t 4
+ layout          : 3 MPI processes x 4 OpenMP threads = 12 cores
+ distribution    : 0.0984 s   gather: 0.0502 s
+ compute max/min : 1.3115 / 1.1807 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=3  threads=4  block=0
+ total time      :     1.4601 s   (87.66 GFLOP/s)
+ compute time    :     1.3115 s
+ comm time       :     0.1486 s   (comm/comp = 0.1133)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,3,4,0,1.460149,1.311529,0.148619,0.000000,0.000000,0.000000,87.6623,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 3 -x OMP_NUM_THREADS=4 ./bin/hybrid_mpi_omp -n 4000 -t 4
+ layout          : 3 MPI processes x 4 OpenMP threads = 12 cores
+ distribution    : 0.0732 s   gather: 0.0495 s
+ compute max/min : 1.3249 / 1.1896 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=3  threads=4  block=0
+ total time      :     1.4476 s   (88.42 GFLOP/s)
+ compute time    :     1.3249 s
+ comm time       :     0.1227 s   (comm/comp = 0.0926)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,3,4,0,1.447602,1.324925,0.122676,0.000000,0.000000,0.000000,88.4221,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 3 -x OMP_NUM_THREADS=4 ./bin/hybrid_mpi_omp -n 4000 -t 4
+ layout          : 3 MPI processes x 4 OpenMP threads = 12 cores
+ distribution    : 0.0755 s   gather: 0.0436 s
+ compute max/min : 1.3587 / 1.3130 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=3  threads=4  block=0
+ total time      :     1.4777 s   (86.62 GFLOP/s)
+ compute time    :     1.3587 s
+ comm time       :     0.1190 s   (comm/comp = 0.0876)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,3,4,0,1.477724,1.358682,0.119041,0.000000,0.000000,0.000000,86.6197,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 -x OMP_NUM_THREADS=3 ./bin/hybrid_mpi_omp -n 4000 -t 3
+ layout          : 4 MPI processes x 3 OpenMP threads = 12 cores
+ distribution    : 0.1329 s   gather: 0.0496 s
+ compute max/min : 1.3090 / 1.1867 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=4  threads=3  block=0
+ total time      :     1.4914 s   (85.82 GFLOP/s)
+ compute time    :     1.3090 s
+ comm time       :     0.1824 s   (comm/comp = 0.1393)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,4,3,0,1.491409,1.309006,0.182402,0.000000,0.000000,0.000000,85.8249,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 -x OMP_NUM_THREADS=3 ./bin/hybrid_mpi_omp -n 4000 -t 3
+ layout          : 4 MPI processes x 3 OpenMP threads = 12 cores
+ distribution    : 0.1471 s   gather: 0.0476 s
+ compute max/min : 1.2935 / 1.1903 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=4  threads=3  block=0
+ total time      :     1.4882 s   (86.01 GFLOP/s)
+ compute time    :     1.2935 s
+ comm time       :     0.1947 s   (comm/comp = 0.1505)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,4,3,0,1.488197,1.293539,0.194657,0.000000,0.000000,0.000000,86.0101,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 -x OMP_NUM_THREADS=3 ./bin/hybrid_mpi_omp -n 4000 -t 3
+ layout          : 4 MPI processes x 3 OpenMP threads = 12 cores
+ distribution    : 0.1360 s   gather: 0.0512 s
+ compute max/min : 1.5087 / 1.4135 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=4  threads=3  block=0
+ total time      :     1.6959 s   (75.47 GFLOP/s)
+ compute time    :     1.5087 s
+ comm time       :     0.1872 s   (comm/comp = 0.1241)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,4,3,0,1.695926,1.508749,0.187177,0.000000,0.000000,0.000000,75.4750,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 6 -x OMP_NUM_THREADS=2 ./bin/hybrid_mpi_omp -n 4000 -t 2
+ layout          : 6 MPI processes x 2 OpenMP threads = 12 cores
+ distribution    : 0.2595 s   gather: 0.0653 s
+ compute max/min : 1.3783 / 1.2085 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=6  threads=2  block=0
+ total time      :     1.7031 s   (75.16 GFLOP/s)
+ compute time    :     1.3783 s
+ comm time       :     0.3248 s   (comm/comp = 0.2357)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,6,2,0,1.703087,1.378275,0.324812,0.000000,0.000000,0.000000,75.1577,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 6 -x OMP_NUM_THREADS=2 ./bin/hybrid_mpi_omp -n 4000 -t 2
+ layout          : 6 MPI processes x 2 OpenMP threads = 12 cores
+ distribution    : 0.2276 s   gather: 0.0697 s
+ compute max/min : 1.3576 / 1.2330 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=6  threads=2  block=0
+ total time      :     1.6548 s   (77.35 GFLOP/s)
+ compute time    :     1.3576 s
+ comm time       :     0.2972 s   (comm/comp = 0.2189)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,6,2,0,1.654822,1.357585,0.297238,0.000000,0.000000,0.000000,77.3497,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 6 -x OMP_NUM_THREADS=2 ./bin/hybrid_mpi_omp -n 4000 -t 2
+ layout          : 6 MPI processes x 2 OpenMP threads = 12 cores
+ distribution    : 0.2274 s   gather: 0.0630 s
+ compute max/min : 1.3507 / 1.1908 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=6  threads=2  block=0
+ total time      :     1.6411 s   (78.00 GFLOP/s)
+ compute time    :     1.3507 s
+ comm time       :     0.2904 s   (comm/comp = 0.2150)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,6,2,0,1.641079,1.350727,0.290353,0.000000,0.000000,0.000000,77.9975,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 12 -x OMP_NUM_THREADS=1 ./bin/hybrid_mpi_omp -n 4000 -t 1
+ layout          : 12 MPI processes x 1 OpenMP threads = 12 cores
+ distribution    : 0.2452 s   gather: 0.0783 s
+ compute max/min : 1.4368 / 1.0785 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=12  threads=1  block=0
+ total time      :     1.7603 s   (72.72 GFLOP/s)
+ compute time    :     1.4368 s
+ comm time       :     0.3235 s   (comm/comp = 0.2251)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,12,1,0,1.760274,1.436784,0.323490,0.000000,0.000000,0.000000,72.7159,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 12 -x OMP_NUM_THREADS=1 ./bin/hybrid_mpi_omp -n 4000 -t 1
+ layout          : 12 MPI processes x 1 OpenMP threads = 12 cores
+ distribution    : 0.1805 s   gather: 0.0842 s
+ compute max/min : 1.6166 / 1.1137 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=12  threads=1  block=0
+ total time      :     1.8813 s   (68.04 GFLOP/s)
+ compute time    :     1.6166 s
+ comm time       :     0.2647 s   (comm/comp = 0.1637)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,12,1,0,1.881294,1.616614,0.264680,0.000000,0.000000,0.000000,68.0383,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 12 -x OMP_NUM_THREADS=1 ./bin/hybrid_mpi_omp -n 4000 -t 1
+ layout          : 12 MPI processes x 1 OpenMP threads = 12 cores
+ distribution    : 0.1704 s   gather: 0.1544 s
+ compute max/min : 1.5238 / 1.1286 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=4000  procs=12  threads=1  block=0
+ total time      :     1.8517 s   (69.13 GFLOP/s)
+ compute time    :     1.5269 s
+ comm time       :     0.3248 s   (comm/comp = 0.2127)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,hybrid_omp,coll,double,4000,12,1,0,1.851665,1.526869,0.324796,0.000000,0.000000,0.000000,69.1270,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 -x OMP_NUM_THREADS=12 ./bin/hybrid_mpi_omp -n 8000 -t 12
+ layout          : 1 MPI processes x 12 OpenMP threads = 12 cores
+ distribution    : 0.0000 s   gather: 0.0000 s
+ compute max/min : 11.3948 / 11.3948 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=8000  procs=1  threads=12  block=0
+ total time      :    11.3949 s   (89.86 GFLOP/s)
+ compute time    :    11.3948 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : -1.282814392120315e+05
+ verification    : PASSED (max rel. error 1.601e-16)
+CSV,hybrid_omp,coll,double,8000,1,12,0,11.394889,11.394850,0.000039,0.000000,0.000000,0.000000,89.8649,-1.282814392120315e+05,1.6006e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 -x OMP_NUM_THREADS=6 ./bin/hybrid_mpi_omp -n 8000 -t 6
+ layout          : 2 MPI processes x 6 OpenMP threads = 12 cores
+ distribution    : 0.2818 s   gather: 0.1190 s
+ compute max/min : 10.5829 / 10.4299 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=8000  procs=2  threads=6  block=0
+ total time      :    10.9837 s   (93.23 GFLOP/s)
+ compute time    :    10.5829 s
+ comm time       :     0.4008 s   (comm/comp = 0.0379)
+ checksum        : -1.282814392120315e+05
+ verification    : PASSED (max rel. error 1.601e-16)
+CSV,hybrid_omp,coll,double,8000,2,6,0,10.983674,10.582864,0.400810,0.000000,0.000000,0.000000,93.2293,-1.282814392120315e+05,1.6006e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 3 -x OMP_NUM_THREADS=4 ./bin/hybrid_mpi_omp -n 8000 -t 4
+ layout          : 3 MPI processes x 4 OpenMP threads = 12 cores
+ distribution    : 0.2939 s   gather: 0.1833 s
+ compute max/min : 11.1170 / 9.8270 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=8000  procs=3  threads=4  block=0
+ total time      :    11.5942 s   (88.32 GFLOP/s)
+ compute time    :    11.1170 s
+ comm time       :     0.4772 s   (comm/comp = 0.0429)
+ checksum        : -1.282814392120315e+05
+ verification    : PASSED (max rel. error 1.601e-16)
+CSV,hybrid_omp,coll,double,8000,3,4,0,11.594189,11.117001,0.477188,0.000000,0.000000,0.000000,88.3201,-1.282814392120315e+05,1.6006e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 -x OMP_NUM_THREADS=3 ./bin/hybrid_mpi_omp -n 8000 -t 3
+ layout          : 4 MPI processes x 3 OpenMP threads = 12 cores
+ distribution    : 0.5514 s   gather: 0.1916 s
+ compute max/min : 10.8918 / 9.7329 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=8000  procs=4  threads=3  block=0
+ total time      :    11.6349 s   (88.01 GFLOP/s)
+ compute time    :    10.8918 s
+ comm time       :     0.7430 s   (comm/comp = 0.0682)
+ checksum        : -1.282814392120315e+05
+ verification    : PASSED (max rel. error 1.601e-16)
+CSV,hybrid_omp,coll,double,8000,4,3,0,11.634877,10.891843,0.743034,0.000000,0.000000,0.000000,88.0112,-1.282814392120315e+05,1.6006e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 6 -x OMP_NUM_THREADS=2 ./bin/hybrid_mpi_omp -n 8000 -t 2
+ layout          : 6 MPI processes x 2 OpenMP threads = 12 cores
+ distribution    : 0.9376 s   gather: 0.2461 s
+ compute max/min : 11.1324 / 9.8224 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=8000  procs=6  threads=2  block=0
+ total time      :    12.3161 s   (83.14 GFLOP/s)
+ compute time    :    11.1324 s
+ comm time       :     1.1837 s   (comm/comp = 0.1063)
+ checksum        : -1.282814392120315e+05
+ verification    : PASSED (max rel. error 1.601e-16)
+CSV,hybrid_omp,coll,double,8000,6,2,0,12.316086,11.132415,1.183671,0.000000,0.000000,0.000000,83.1433,-1.282814392120315e+05,1.6006e-16,1
+>>> [1/1] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 12 -x OMP_NUM_THREADS=1 ./bin/hybrid_mpi_omp -n 8000 -t 1
+ layout          : 12 MPI processes x 1 OpenMP threads = 12 cores
+ distribution    : 2.1276 s   gather: 0.7501 s
+ compute max/min : 14.6289 / 12.1121 s
+----------------------------------------------------------
+ version   : hybrid_omp (coll)  precision=double
+ N=8000  procs=12  threads=1  block=0
+ total time      :    17.5077 s   (58.49 GFLOP/s)
+ compute time    :    14.6300 s
+ comm time       :     2.8778 s   (comm/comp = 0.1967)
+ checksum        : -1.282814392120315e+05
+ verification    : PASSED (max rel. error 1.601e-16)
+CSV,hybrid_omp,coll,double,8000,12,1,0,17.507727,14.629964,2.877763,0.000000,0.000000,0.000000,58.4885,-1.282814392120315e+05,1.6006e-16,1

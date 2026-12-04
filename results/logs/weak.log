@@ -1,0 +1,312 @@
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/mpi_matmul -n 2000 -m coll
+ decomposition   : 1 ranks, rows/rank = 2000..2000
+ distribution    : 0.0000 s   gather: 0.0000 s   data moved: 0.0 MB
+ compute max/min : 0.6951 / 0.6951 s   (load imbalance 0.00 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=2000  procs=1  threads=1  block=0
+ total time      :     0.6951 s   (23.02 GFLOP/s)
+ compute time    :     0.6951 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : 3.127379052527082e+04
+ verification    : PASSED (max rel. error 1.683e-16)
+CSV,mpi,coll,double,2000,1,1,0,0.695092,0.695079,0.000013,0.000000,0.000000,0.000000,23.0185,3.127379052527082e+04,1.6835e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/mpi_matmul -n 2000 -m coll
+ decomposition   : 1 ranks, rows/rank = 2000..2000
+ distribution    : 0.0000 s   gather: 0.0000 s   data moved: 0.0 MB
+ compute max/min : 0.7079 / 0.7079 s   (load imbalance 0.00 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=2000  procs=1  threads=1  block=0
+ total time      :     0.7080 s   (22.60 GFLOP/s)
+ compute time    :     0.7079 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : 3.127379052527082e+04
+ verification    : PASSED (max rel. error 1.683e-16)
+CSV,mpi,coll,double,2000,1,1,0,0.707960,0.707944,0.000016,0.000000,0.000000,0.000000,22.6002,3.127379052527082e+04,1.6835e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/mpi_matmul -n 2000 -m coll
+ decomposition   : 1 ranks, rows/rank = 2000..2000
+ distribution    : 0.0000 s   gather: 0.0000 s   data moved: 0.0 MB
+ compute max/min : 0.6972 / 0.6972 s   (load imbalance 0.00 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=2000  procs=1  threads=1  block=0
+ total time      :     0.6972 s   (22.95 GFLOP/s)
+ compute time    :     0.6972 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : 3.127379052527082e+04
+ verification    : PASSED (max rel. error 1.683e-16)
+CSV,mpi,coll,double,2000,1,1,0,0.697197,0.697184,0.000013,0.000000,0.000000,0.000000,22.9490,3.127379052527082e+04,1.6835e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/mpi_matmul -n 2000 -m p2p
+ decomposition   : 1 ranks, rows/rank = 2000..2000
+ distribution    : 0.0000 s   gather: 0.0000 s   data moved: 0.0 MB
+ compute max/min : 0.7124 / 0.7124 s   (load imbalance 0.00 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=2000  procs=1  threads=1  block=0
+ total time      :     0.7124 s   (22.46 GFLOP/s)
+ compute time    :     0.7124 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : 3.127379052527082e+04
+ verification    : PASSED (max rel. error 1.683e-16)
+CSV,mpi,p2p,double,2000,1,1,0,0.712360,0.712360,0.000000,0.000000,0.000000,0.000000,22.4606,3.127379052527082e+04,1.6835e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/mpi_matmul -n 2000 -m p2p
+ decomposition   : 1 ranks, rows/rank = 2000..2000
+ distribution    : 0.0000 s   gather: 0.0000 s   data moved: 0.0 MB
+ compute max/min : 0.6802 / 0.6802 s   (load imbalance 0.00 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=2000  procs=1  threads=1  block=0
+ total time      :     0.6802 s   (23.52 GFLOP/s)
+ compute time    :     0.6802 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : 3.127379052527082e+04
+ verification    : PASSED (max rel. error 1.683e-16)
+CSV,mpi,p2p,double,2000,1,1,0,0.680223,0.680223,0.000001,0.000000,0.000000,0.000000,23.5217,3.127379052527082e+04,1.6835e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 1 ./bin/mpi_matmul -n 2000 -m p2p
+ decomposition   : 1 ranks, rows/rank = 2000..2000
+ distribution    : 0.0000 s   gather: 0.0000 s   data moved: 0.0 MB
+ compute max/min : 0.6785 / 0.6785 s   (load imbalance 0.00 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=2000  procs=1  threads=1  block=0
+ total time      :     0.6785 s   (23.58 GFLOP/s)
+ compute time    :     0.6785 s
+ comm time       :     0.0000 s   (comm/comp = 0.0000)
+ checksum        : 3.127379052527082e+04
+ verification    : PASSED (max rel. error 1.683e-16)
+CSV,mpi,p2p,double,2000,1,1,0,0.678478,0.678478,0.000001,0.000000,0.000000,0.000000,23.5822,3.127379052527082e+04,1.6835e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/mpi_matmul -n 2520 -m coll
+ decomposition   : 2 ranks, rows/rank = 1260..1260
+ distribution    : 0.0253 s   gather: 0.0095 s   data moved: 96.9 MB
+ compute max/min : 0.7221 / 0.7202 s   (load imbalance 0.27 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=2520  procs=2  threads=1  block=0
+ total time      :     0.7569 s   (42.29 GFLOP/s)
+ compute time    :     0.7221 s
+ comm time       :     0.0347 s   (comm/comp = 0.0481)
+ checksum        : 3.282899525221926e+04
+ verification    : PASSED (max rel. error 1.013e-16)
+CSV,mpi,coll,double,2520,2,1,0,0.756885,0.722148,0.034737,0.000000,0.000000,0.000000,42.2865,3.282899525221926e+04,1.0130e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/mpi_matmul -n 2520 -m coll
+ decomposition   : 2 ranks, rows/rank = 1260..1260
+ distribution    : 0.0274 s   gather: 0.0196 s   data moved: 96.9 MB
+ compute max/min : 0.7797 / 0.7698 s   (load imbalance 1.26 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=2520  procs=2  threads=1  block=0
+ total time      :     0.8266 s   (38.72 GFLOP/s)
+ compute time    :     0.7797 s
+ comm time       :     0.0470 s   (comm/comp = 0.0602)
+ checksum        : 3.282899525221926e+04
+ verification    : PASSED (max rel. error 1.013e-16)
+CSV,mpi,coll,double,2520,2,1,0,0.826623,0.779665,0.046958,0.000000,0.000000,0.000000,38.7190,3.282899525221926e+04,1.0130e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/mpi_matmul -n 2520 -m coll
+ decomposition   : 2 ranks, rows/rank = 1260..1260
+ distribution    : 0.0245 s   gather: 0.0098 s   data moved: 96.9 MB
+ compute max/min : 0.7100 / 0.7083 s   (load imbalance 0.25 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=2520  procs=2  threads=1  block=0
+ total time      :     0.7444 s   (43.00 GFLOP/s)
+ compute time    :     0.7100 s
+ comm time       :     0.0343 s   (comm/comp = 0.0483)
+ checksum        : 3.282899525221926e+04
+ verification    : PASSED (max rel. error 1.013e-16)
+CSV,mpi,coll,double,2520,2,1,0,0.744372,0.710050,0.034322,0.000000,0.000000,0.000000,42.9973,3.282899525221926e+04,1.0130e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/mpi_matmul -n 2520 -m p2p
+ decomposition   : 2 ranks, rows/rank = 1260..1260
+ distribution    : 0.0244 s   gather: 0.0089 s   data moved: 96.9 MB
+ compute max/min : 0.7230 / 0.7218 s   (load imbalance 0.16 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=2520  procs=2  threads=1  block=0
+ total time      :     0.7563 s   (42.32 GFLOP/s)
+ compute time    :     0.7230 s
+ comm time       :     0.0333 s   (comm/comp = 0.0461)
+ checksum        : 3.282899525221926e+04
+ verification    : PASSED (max rel. error 1.013e-16)
+CSV,mpi,p2p,double,2520,2,1,0,0.756336,0.723001,0.033335,0.000000,0.000000,0.000000,42.3172,3.282899525221926e+04,1.0130e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/mpi_matmul -n 2520 -m p2p
+ decomposition   : 2 ranks, rows/rank = 1260..1260
+ distribution    : 0.0254 s   gather: 0.0088 s   data moved: 96.9 MB
+ compute max/min : 0.7472 / 0.7141 s   (load imbalance 4.43 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=2520  procs=2  threads=1  block=0
+ total time      :     0.7814 s   (40.96 GFLOP/s)
+ compute time    :     0.7472 s
+ comm time       :     0.0342 s   (comm/comp = 0.0457)
+ checksum        : 3.282899525221926e+04
+ verification    : PASSED (max rel. error 1.013e-16)
+CSV,mpi,p2p,double,2520,2,1,0,0.781394,0.747227,0.034167,0.000000,0.000000,0.000000,40.9601,3.282899525221926e+04,1.0130e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 2 ./bin/mpi_matmul -n 2520 -m p2p
+ decomposition   : 2 ranks, rows/rank = 1260..1260
+ distribution    : 0.0276 s   gather: 0.0135 s   data moved: 96.9 MB
+ compute max/min : 0.7148 / 0.7148 s   (load imbalance 0.00 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=2520  procs=2  threads=1  block=0
+ total time      :     0.7559 s   (42.34 GFLOP/s)
+ compute time    :     0.7148 s
+ comm time       :     0.0411 s   (comm/comp = 0.0575)
+ checksum        : 3.282899525221926e+04
+ verification    : PASSED (max rel. error 1.013e-16)
+CSV,mpi,p2p,double,2520,2,1,0,0.755915,0.714846,0.041069,0.000000,0.000000,0.000000,42.3408,3.282899525221926e+04,1.0130e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/mpi_matmul -n 3175 -m coll
+ decomposition   : 4 ranks, rows/rank = 793..794
+ distribution    : 0.1384 s   gather: 0.0543 s   data moved: 346.1 MB
+ compute max/min : 1.1826 / 1.0975 s   (load imbalance 7.20 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=3175  procs=4  threads=1  block=0
+ total time      :     1.3754 s   (46.54 GFLOP/s)
+ compute time    :     1.1827 s
+ comm time       :     0.1928 s   (comm/comp = 0.1630)
+ checksum        : 7.601398808592142e+02
+ verification    : PASSED (max rel. error 1.077e-16)
+CSV,mpi,coll,double,3175,4,1,0,1.375446,1.182661,0.192785,0.000000,0.000000,0.000000,46.5391,7.601398808592142e+02,1.0770e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/mpi_matmul -n 3175 -m coll
+ decomposition   : 4 ranks, rows/rank = 793..794
+ distribution    : 0.1012 s   gather: 0.0237 s   data moved: 346.1 MB
+ compute max/min : 1.2914 / 1.2201 s   (load imbalance 5.52 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=3175  procs=4  threads=1  block=0
+ total time      :     1.4163 s   (45.20 GFLOP/s)
+ compute time    :     1.2914 s
+ comm time       :     0.1250 s   (comm/comp = 0.0968)
+ checksum        : 7.601398808592142e+02
+ verification    : PASSED (max rel. error 1.077e-16)
+CSV,mpi,coll,double,3175,4,1,0,1.416345,1.291382,0.124963,0.000000,0.000000,0.000000,45.1952,7.601398808592142e+02,1.0770e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/mpi_matmul -n 3175 -m coll
+ decomposition   : 4 ranks, rows/rank = 793..794
+ distribution    : 0.1093 s   gather: 0.0455 s   data moved: 346.1 MB
+ compute max/min : 1.1554 / 1.0915 s   (load imbalance 5.53 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=3175  procs=4  threads=1  block=0
+ total time      :     1.3102 s   (48.86 GFLOP/s)
+ compute time    :     1.1554 s
+ comm time       :     0.1548 s   (comm/comp = 0.1340)
+ checksum        : 7.601398808592142e+02
+ verification    : PASSED (max rel. error 1.077e-16)
+CSV,mpi,coll,double,3175,4,1,0,1.310242,1.155428,0.154814,0.000000,0.000000,0.000000,48.8551,7.601398808592142e+02,1.0770e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/mpi_matmul -n 3175 -m p2p
+ decomposition   : 4 ranks, rows/rank = 793..794
+ distribution    : 0.1017 s   gather: 0.0286 s   data moved: 346.1 MB
+ compute max/min : 1.1954 / 1.1638 s   (load imbalance 2.64 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=3175  procs=4  threads=1  block=0
+ total time      :     1.3257 s   (48.29 GFLOP/s)
+ compute time    :     1.1954 s
+ comm time       :     0.1303 s   (comm/comp = 0.1090)
+ checksum        : 7.601398808592142e+02
+ verification    : PASSED (max rel. error 1.077e-16)
+CSV,mpi,p2p,double,3175,4,1,0,1.325683,1.195397,0.130286,0.000000,0.000000,0.000000,48.2860,7.601398808592142e+02,1.0770e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/mpi_matmul -n 3175 -m p2p
+ decomposition   : 4 ranks, rows/rank = 793..794
+ distribution    : 0.1228 s   gather: 0.0363 s   data moved: 346.1 MB
+ compute max/min : 1.1774 / 1.1077 s   (load imbalance 5.93 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=3175  procs=4  threads=1  block=0
+ total time      :     1.3365 s   (47.89 GFLOP/s)
+ compute time    :     1.1774 s
+ comm time       :     0.1591 s   (comm/comp = 0.1351)
+ checksum        : 7.601398808592142e+02
+ verification    : PASSED (max rel. error 1.077e-16)
+CSV,mpi,p2p,double,3175,4,1,0,1.336533,1.177446,0.159088,0.000000,0.000000,0.000000,47.8940,7.601398808592142e+02,1.0770e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 4 ./bin/mpi_matmul -n 3175 -m p2p
+ decomposition   : 4 ranks, rows/rank = 793..794
+ distribution    : 0.1234 s   gather: 0.0258 s   data moved: 346.1 MB
+ compute max/min : 1.2264 / 1.1820 s   (load imbalance 3.62 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=3175  procs=4  threads=1  block=0
+ total time      :     1.3756 s   (46.53 GFLOP/s)
+ compute time    :     1.2264 s
+ comm time       :     0.1492 s   (comm/comp = 0.1217)
+ checksum        : 7.601398808592142e+02
+ verification    : PASSED (max rel. error 1.077e-16)
+CSV,mpi,p2p,double,3175,4,1,0,1.375595,1.226393,0.149201,0.000000,0.000000,0.000000,46.5340,7.601398808592142e+02,1.0770e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 8 ./bin/mpi_matmul -n 4000 -m coll
+ decomposition   : 8 ranks, rows/rank = 500..500
+ distribution    : 0.1581 s   gather: 0.0672 s   data moved: 1068.1 MB
+ compute max/min : 1.3924 / 1.3088 s   (load imbalance 6.01 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=4000  procs=8  threads=1  block=0
+ total time      :     1.6178 s   (79.12 GFLOP/s)
+ compute time    :     1.3925 s
+ comm time       :     0.2253 s   (comm/comp = 0.1618)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,mpi,coll,double,4000,8,1,0,1.617762,1.392456,0.225306,0.000000,0.000000,0.000000,79.1217,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 8 ./bin/mpi_matmul -n 4000 -m coll
+ decomposition   : 8 ranks, rows/rank = 500..500
+ distribution    : 0.1239 s   gather: 0.0680 s   data moved: 1068.1 MB
+ compute max/min : 1.3948 / 1.3375 s   (load imbalance 4.11 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=4000  procs=8  threads=1  block=0
+ total time      :     1.5867 s   (80.67 GFLOP/s)
+ compute time    :     1.3948 s
+ comm time       :     0.1918 s   (comm/comp = 0.1375)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,mpi,coll,double,4000,8,1,0,1.586658,1.394842,0.191816,0.000000,0.000000,0.000000,80.6727,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 8 ./bin/mpi_matmul -n 4000 -m coll
+ decomposition   : 8 ranks, rows/rank = 500..500
+ distribution    : 0.1253 s   gather: 0.0556 s   data moved: 1068.1 MB
+ compute max/min : 1.3741 / 1.3059 s   (load imbalance 4.96 %)
+----------------------------------------------------------
+ version   : mpi (coll)  precision=double
+ N=4000  procs=8  threads=1  block=0
+ total time      :     1.5550 s   (82.32 GFLOP/s)
+ compute time    :     1.3741 s
+ comm time       :     0.1808 s   (comm/comp = 0.1316)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,mpi,coll,double,4000,8,1,0,1.554967,1.374121,0.180846,0.000000,0.000000,0.000000,82.3169,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 8 ./bin/mpi_matmul -n 4000 -m p2p
+ decomposition   : 8 ranks, rows/rank = 500..500
+ distribution    : 0.3630 s   gather: 0.0642 s   data moved: 1068.1 MB
+ compute max/min : 1.3832 / 1.3141 s   (load imbalance 5.00 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=4000  procs=8  threads=1  block=0
+ total time      :     1.8104 s   (70.70 GFLOP/s)
+ compute time    :     1.3833 s
+ comm time       :     0.4271 s   (comm/comp = 0.3088)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,mpi,p2p,double,4000,8,1,0,1.810389,1.383262,0.427126,0.000000,0.000000,0.000000,70.7031,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 8 ./bin/mpi_matmul -n 4000 -m p2p
+ decomposition   : 8 ranks, rows/rank = 500..500
+ distribution    : 0.3662 s   gather: 0.0631 s   data moved: 1068.1 MB
+ compute max/min : 1.3815 / 1.3133 s   (load imbalance 4.94 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=4000  procs=8  threads=1  block=0
+ total time      :     1.8108 s   (70.69 GFLOP/s)
+ compute time    :     1.3815 s
+ comm time       :     0.4293 s   (comm/comp = 0.3107)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,mpi,p2p,double,4000,8,1,0,1.810826,1.381538,0.429288,0.000000,0.000000,0.000000,70.6860,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] mpirun --oversubscribe --bind-to none -x LD_LIBRARY_PATH=/usr/lib/wsl/lib -np 8 ./bin/mpi_matmul -n 4000 -m p2p
+ decomposition   : 8 ranks, rows/rank = 500..500
+ distribution    : 0.3614 s   gather: 0.0722 s   data moved: 1068.1 MB
+ compute max/min : 1.3972 / 1.3125 s   (load imbalance 6.07 %)
+----------------------------------------------------------
+ version   : mpi (p2p)  precision=double
+ N=4000  procs=8  threads=1  block=0
+ total time      :     1.8308 s   (69.91 GFLOP/s)
+ compute time    :     1.3972 s
+ comm time       :     0.4336 s   (comm/comp = 0.3104)
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,mpi,p2p,double,4000,8,1,0,1.830847,1.397210,0.433637,0.000000,0.000000,0.000000,69.9130,-5.393174533907244e+04,1.6075e-16,1

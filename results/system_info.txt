@@ -1,0 +1,22 @@
+date: Fri Dec  4 19:17:59 EET 2026
+Linux LAPTOP-G875EK29 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 GNU/Linux
+CPU(s):                                  12
+Model name:                              Intel(R) Core(TM) 5 210H
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+L2 cache:                                7.5 MiB (6 instances)
+L3 cache:                                12 MiB (1 instance)
+               total        used        free      shared  buff/cache   available
+Mem:              11           0           9           0           1          10
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+--------------------------------------------------------------------------
+Sorry!  You were supposed to get help about:
+    version
+But I couldn't open the help file:
+    /usr/lib/x86_64-linux-gnu/pmix2/share/pmix/help-schizo-ompi.txt: No such file or directory
+    /usr/lib/x86_64-linux-gnu/prrte3/share/prte/help-schizo-ompi.txt: No such file or directory.
+Sorry!
+--------------------------------------------------------------------------
+Build cuda_12.4.r12.4/compiler.34097967_0
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 4050 Laptop GPU, 595.97, 6141 MiB

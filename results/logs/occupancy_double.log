@@ -1,0 +1,25 @@
+ GPU 0            : NVIDIA GeForce RTX 4050 Laptop GPU (compute capability 8.9)
+ CUDA runtime/drv : 12.4 / 13.2
+ SMs              : 20   max threads/SM: 1536   max blocks/SM: 24
+ registers/SM     : 65536   shared mem/SM: 100 KB   shared mem/block: 48 KB
+ global memory    : 6.00 GB   memory bus: 96 bit   L2: 24576 KB
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+ kernel       block  regs   smem blk/SM  warps    max   occup.  limited by
+ naive         8x8     40      0     24     48     48   100.0%  threads/SM
+OCC,naive,double,8,40,0,24,48,48,1.0000,threads/SM
+ naive        16x16    40      0      6     48     48   100.0%  threads/SM
+OCC,naive,double,16,40,0,6,48,48,1.0000,threads/SM
+ naive        32x32    40      0      1     32     48    66.7%  threads/SM
+OCC,naive,double,32,40,0,1,32,48,0.6667,threads/SM
+ uncoalesced   8x8     40      0     24     48     48   100.0%  threads/SM
+OCC,uncoalesced,double,8,40,0,24,48,48,1.0000,threads/SM
+ uncoalesced  16x16    40      0      6     48     48   100.0%  threads/SM
+OCC,uncoalesced,double,16,40,0,6,48,48,1.0000,threads/SM
+ uncoalesced  32x32    40      0      1     32     48    66.7%  threads/SM
+OCC,uncoalesced,double,32,40,0,1,32,48,0.6667,threads/SM
+ tiled         8x8     40   1024     24     48     48   100.0%  threads/SM
+OCC,tiled,double,8,40,1024,24,48,48,1.0000,threads/SM
+ tiled        16x16    40   4096      6     48     48   100.0%  threads/SM
+OCC,tiled,double,16,40,4096,6,48,48,1.0000,threads/SM
+ tiled        32x32    40  16384      1     32     48    66.7%  threads/SM
+OCC,tiled,double,32,40,16384,1,32,48,0.6667,threads/SM

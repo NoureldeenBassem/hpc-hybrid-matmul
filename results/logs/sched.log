@@ -1,0 +1,480 @@
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 4 -s static
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-static-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.7486 s   (73.20 GFLOP/s)
+ compute time    :     1.7486 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-0,double,4000,1,4,0,1.748610,1.748610,0.000000,0.000000,0.000000,0.000000,73.2010,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 4 -s static
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-static-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.9114 s   (66.97 GFLOP/s)
+ compute time    :     1.9114 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-0,double,4000,1,4,0,1.911396,1.911396,0.000000,0.000000,0.000000,0.000000,66.9668,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 4 -s static
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-static-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8027 s   (71.01 GFLOP/s)
+ compute time    :     1.8027 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-0,double,4000,1,4,0,1.802677,1.802677,0.000000,0.000000,0.000000,0.000000,71.0055,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 4 -s static -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-static-1)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.9356 s   (66.13 GFLOP/s)
+ compute time    :     1.9356 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-1,double,4000,1,4,0,1.935592,1.935592,0.000000,0.000000,0.000000,0.000000,66.1296,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 4 -s static -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-static-1)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8051 s   (70.91 GFLOP/s)
+ compute time    :     1.8051 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-1,double,4000,1,4,0,1.805136,1.805136,0.000000,0.000000,0.000000,0.000000,70.9088,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 4 -s static -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-static-1)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8332 s   (69.82 GFLOP/s)
+ compute time    :     1.8332 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-1,double,4000,1,4,0,1.833229,1.833229,0.000000,0.000000,0.000000,0.000000,69.8222,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 4 -s static -c 64
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-static-64)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8027 s   (71.00 GFLOP/s)
+ compute time    :     1.8027 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-64,double,4000,1,4,0,1.802704,1.802704,0.000000,0.000000,0.000000,0.000000,71.0044,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 4 -s static -c 64
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-static-64)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.9318 s   (66.26 GFLOP/s)
+ compute time    :     1.9318 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-64,double,4000,1,4,0,1.931778,1.931778,0.000000,0.000000,0.000000,0.000000,66.2602,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 4 -s static -c 64
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-static-64)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8099 s   (70.72 GFLOP/s)
+ compute time    :     1.8099 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-64,double,4000,1,4,0,1.809907,1.809907,0.000000,0.000000,0.000000,0.000000,70.7219,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 4 -s dynamic -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-1)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8723 s   (68.37 GFLOP/s)
+ compute time    :     1.8723 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-1,double,4000,1,4,0,1.872284,1.872284,0.000000,0.000000,0.000000,0.000000,68.3657,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 4 -s dynamic -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-1)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8024 s   (71.02 GFLOP/s)
+ compute time    :     1.8024 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-1,double,4000,1,4,0,1.802396,1.802396,0.000000,0.000000,0.000000,0.000000,71.0166,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 4 -s dynamic -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-1)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8146 s   (70.54 GFLOP/s)
+ compute time    :     1.8146 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-1,double,4000,1,4,0,1.814592,1.814592,0.000000,0.000000,0.000000,0.000000,70.5393,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 4 -s dynamic -c 16
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-16)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8372 s   (69.67 GFLOP/s)
+ compute time    :     1.8372 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-16,double,4000,1,4,0,1.837160,1.837160,0.000000,0.000000,0.000000,0.000000,69.6728,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 4 -s dynamic -c 16
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-16)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8176 s   (70.42 GFLOP/s)
+ compute time    :     1.8176 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-16,double,4000,1,4,0,1.817593,1.817593,0.000000,0.000000,0.000000,0.000000,70.4228,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 4 -s dynamic -c 16
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-16)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.7677 s   (72.41 GFLOP/s)
+ compute time    :     1.7677 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-16,double,4000,1,4,0,1.767722,1.767722,0.000000,0.000000,0.000000,0.000000,72.4096,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 4 -s guided
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-guided-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8317 s   (69.88 GFLOP/s)
+ compute time    :     1.8317 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-guided-0,double,4000,1,4,0,1.831728,1.831728,0.000000,0.000000,0.000000,0.000000,69.8794,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 4 -s guided
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-guided-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.8379 s   (69.64 GFLOP/s)
+ compute time    :     1.8379 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-guided-0,double,4000,1,4,0,1.837916,1.837916,0.000000,0.000000,0.000000,0.000000,69.6441,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 4 -s guided
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (blocked-guided-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     1.7916 s   (71.45 GFLOP/s)
+ compute time    :     1.7916 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-guided-0,double,4000,1,4,0,1.791560,1.791560,0.000000,0.000000,0.000000,0.000000,71.4461,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 4 -s static -k dot
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (dot-static-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     8.9593 s   (14.29 GFLOP/s)
+ compute time    :     8.9593 s
+ checksum        : -5.393174533907236e+04
+ verification    : PASSED (max rel. error 4.305e-17)
+CSV,omp,dot-static-0,double,4000,1,4,0,8.959297,8.959297,0.000000,0.000000,0.000000,0.000000,14.2868,-5.393174533907236e+04,4.3047e-17,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 4 -s static -k dot
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (dot-static-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     8.9023 s   (14.38 GFLOP/s)
+ compute time    :     8.9023 s
+ checksum        : -5.393174533907236e+04
+ verification    : PASSED (max rel. error 4.305e-17)
+CSV,omp,dot-static-0,double,4000,1,4,0,8.902278,8.902278,0.000000,0.000000,0.000000,0.000000,14.3783,-5.393174533907236e+04,4.3047e-17,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 4 -s static -k dot
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (dot-static-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     8.6506 s   (14.80 GFLOP/s)
+ compute time    :     8.6506 s
+ checksum        : -5.393174533907236e+04
+ verification    : PASSED (max rel. error 4.305e-17)
+CSV,omp,dot-static-0,double,4000,1,4,0,8.650642,8.650642,0.000000,0.000000,0.000000,0.000000,14.7966,-5.393174533907236e+04,4.3047e-17,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 4 -s static -k rows
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (rows-static-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     7.4874 s   (17.10 GFLOP/s)
+ compute time    :     7.4874 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,rows-static-0,double,4000,1,4,0,7.487354,7.487354,0.000000,0.000000,0.000000,0.000000,17.0955,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 4 -s static -k rows
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (rows-static-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     7.3760 s   (17.35 GFLOP/s)
+ compute time    :     7.3760 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,rows-static-0,double,4000,1,4,0,7.375985,7.375985,0.000000,0.000000,0.000000,0.000000,17.3536,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 4 -s static -k rows
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 4
+----------------------------------------------------------
+ version   : omp (rows-static-0)  precision=double
+ N=4000  procs=1  threads=4  block=0
+ total time      :     8.1288 s   (15.75 GFLOP/s)
+ compute time    :     8.1288 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,rows-static-0,double,4000,1,4,0,8.128801,8.128801,0.000000,0.000000,0.000000,0.000000,15.7465,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 12 -s static
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-static-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.4925 s   (85.76 GFLOP/s)
+ compute time    :     1.4925 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-0,double,4000,1,12,0,1.492468,1.492468,0.000000,0.000000,0.000000,0.000000,85.7640,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 12 -s static
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-static-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.5685 s   (81.61 GFLOP/s)
+ compute time    :     1.5685 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-0,double,4000,1,12,0,1.568456,1.568456,0.000000,0.000000,0.000000,0.000000,81.6089,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 12 -s static
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-static-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.4394 s   (88.93 GFLOP/s)
+ compute time    :     1.4394 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-0,double,4000,1,12,0,1.439359,1.439359,0.000000,0.000000,0.000000,0.000000,88.9285,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 12 -s static -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-static-1)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.3543 s   (94.52 GFLOP/s)
+ compute time    :     1.3543 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-1,double,4000,1,12,0,1.354269,1.354269,0.000000,0.000000,0.000000,0.000000,94.5159,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 12 -s static -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-static-1)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.4973 s   (85.49 GFLOP/s)
+ compute time    :     1.4973 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-1,double,4000,1,12,0,1.497263,1.497263,0.000000,0.000000,0.000000,0.000000,85.4893,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 12 -s static -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-static-1)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.4444 s   (88.62 GFLOP/s)
+ compute time    :     1.4444 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-1,double,4000,1,12,0,1.444362,1.444362,0.000000,0.000000,0.000000,0.000000,88.6205,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 12 -s static -c 64
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-static-64)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.5198 s   (84.22 GFLOP/s)
+ compute time    :     1.5198 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-64,double,4000,1,12,0,1.519847,1.519847,0.000000,0.000000,0.000000,0.000000,84.2190,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 12 -s static -c 64
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-static-64)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.8835 s   (67.96 GFLOP/s)
+ compute time    :     1.8835 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-64,double,4000,1,12,0,1.883451,1.883451,0.000000,0.000000,0.000000,0.000000,67.9604,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 12 -s static -c 64
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-static-64)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.6093 s   (79.54 GFLOP/s)
+ compute time    :     1.6093 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-static-64,double,4000,1,12,0,1.609266,1.609266,0.000000,0.000000,0.000000,0.000000,79.5394,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 12 -s dynamic -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-1)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.5514 s   (82.50 GFLOP/s)
+ compute time    :     1.5514 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-1,double,4000,1,12,0,1.551429,1.551429,0.000000,0.000000,0.000000,0.000000,82.5046,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 12 -s dynamic -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-1)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.4351 s   (89.19 GFLOP/s)
+ compute time    :     1.4351 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-1,double,4000,1,12,0,1.435059,1.435059,0.000000,0.000000,0.000000,0.000000,89.1950,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 12 -s dynamic -c 1
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-1)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.3017 s   (98.33 GFLOP/s)
+ compute time    :     1.3017 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-1,double,4000,1,12,0,1.301696,1.301696,0.000000,0.000000,0.000000,0.000000,98.3333,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 12 -s dynamic -c 16
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-16)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.3024 s   (98.28 GFLOP/s)
+ compute time    :     1.3024 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-16,double,4000,1,12,0,1.302382,1.302382,0.000000,0.000000,0.000000,0.000000,98.2815,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 12 -s dynamic -c 16
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-16)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.3438 s   (95.25 GFLOP/s)
+ compute time    :     1.3438 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-16,double,4000,1,12,0,1.343818,1.343818,0.000000,0.000000,0.000000,0.000000,95.2510,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 12 -s dynamic -c 16
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-dynamic-16)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.5191 s   (84.26 GFLOP/s)
+ compute time    :     1.5191 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-dynamic-16,double,4000,1,12,0,1.519079,1.519079,0.000000,0.000000,0.000000,0.000000,84.2616,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 12 -s guided
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-guided-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.4965 s   (85.53 GFLOP/s)
+ compute time    :     1.4965 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-guided-0,double,4000,1,12,0,1.496483,1.496483,0.000000,0.000000,0.000000,0.000000,85.5339,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 12 -s guided
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-guided-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.4357 s   (89.16 GFLOP/s)
+ compute time    :     1.4357 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-guided-0,double,4000,1,12,0,1.435664,1.435664,0.000000,0.000000,0.000000,0.000000,89.1573,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 12 -s guided
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (blocked-guided-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     1.3611 s   (94.04 GFLOP/s)
+ compute time    :     1.3611 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,blocked-guided-0,double,4000,1,12,0,1.361079,1.361079,0.000000,0.000000,0.000000,0.000000,94.0431,-5.393174533907244e+04,1.6075e-16,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 12 -s static -k dot
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (dot-static-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :    10.2845 s   (12.45 GFLOP/s)
+ compute time    :    10.2845 s
+ checksum        : -5.393174533907236e+04
+ verification    : PASSED (max rel. error 4.305e-17)
+CSV,omp,dot-static-0,double,4000,1,12,0,10.284463,10.284463,0.000000,0.000000,0.000000,0.000000,12.4460,-5.393174533907236e+04,4.3047e-17,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 12 -s static -k dot
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (dot-static-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     9.7802 s   (13.09 GFLOP/s)
+ compute time    :     9.7802 s
+ checksum        : -5.393174533907236e+04
+ verification    : PASSED (max rel. error 4.305e-17)
+CSV,omp,dot-static-0,double,4000,1,12,0,9.780160,9.780160,0.000000,0.000000,0.000000,0.000000,13.0877,-5.393174533907236e+04,4.3047e-17,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 12 -s static -k dot
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (dot-static-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :     8.8005 s   (14.54 GFLOP/s)
+ compute time    :     8.8005 s
+ checksum        : -5.393174533907236e+04
+ verification    : PASSED (max rel. error 4.305e-17)
+CSV,omp,dot-static-0,double,4000,1,12,0,8.800464,8.800464,0.000000,0.000000,0.000000,0.000000,14.5447,-5.393174533907236e+04,4.3047e-17,1
+>>> [1/3] ./bin/omp_matmul -n 4000 -t 12 -s static -k rows
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (rows-static-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :    10.3926 s   (12.32 GFLOP/s)
+ compute time    :    10.3926 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,rows-static-0,double,4000,1,12,0,10.392620,10.392620,0.000000,0.000000,0.000000,0.000000,12.3164,-5.393174533907244e+04,1.6075e-16,1
+>>> [2/3] ./bin/omp_matmul -n 4000 -t 12 -s static -k rows
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (rows-static-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :    14.3401 s   (8.93 GFLOP/s)
+ compute time    :    14.3401 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,rows-static-0,double,4000,1,12,0,14.340093,14.340093,0.000000,0.000000,0.000000,0.000000,8.9260,-5.393174533907244e+04,1.6075e-16,1
+>>> [3/3] ./bin/omp_matmul -n 4000 -t 12 -s static -k rows
+ ||C||_F (omp reduction) = 8.4338655352e+04   threads used = 12
+----------------------------------------------------------
+ version   : omp (rows-static-0)  precision=double
+ N=4000  procs=1  threads=12  block=0
+ total time      :    12.0627 s   (10.61 GFLOP/s)
+ compute time    :    12.0627 s
+ checksum        : -5.393174533907244e+04
+ verification    : PASSED (max rel. error 1.608e-16)
+CSV,omp,rows-static-0,double,4000,1,12,0,12.062680,12.062680,0.000000,0.000000,0.000000,0.000000,10.6112,-5.393174533907244e+04,1.6075e-16,1

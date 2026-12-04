@@ -1,0 +1,19 @@
+GPUINFO,NVIDIA GeForce RTX 4050 Laptop GPU,8.9,20,1536,24,65536,102400,6.00
+OCC,naive,double,8,40,0,24,48,48,1.0000,threads/SM
+OCC,naive,double,16,40,0,6,48,48,1.0000,threads/SM
+OCC,naive,double,32,40,0,1,32,48,0.6667,threads/SM
+OCC,uncoalesced,double,8,40,0,24,48,48,1.0000,threads/SM
+OCC,uncoalesced,double,16,40,0,6,48,48,1.0000,threads/SM
+OCC,uncoalesced,double,32,40,0,1,32,48,0.6667,threads/SM
+OCC,tiled,double,8,40,1024,24,48,48,1.0000,threads/SM
+OCC,tiled,double,16,40,4096,6,48,48,1.0000,threads/SM
+OCC,tiled,double,32,40,16384,1,32,48,0.6667,threads/SM
+OCC,naive,float,8,40,0,24,48,48,1.0000,threads/SM
+OCC,naive,float,16,40,0,6,48,48,1.0000,threads/SM
+OCC,naive,float,32,40,0,1,32,48,0.6667,threads/SM
+OCC,uncoalesced,float,8,40,0,24,48,48,1.0000,threads/SM
+OCC,uncoalesced,float,16,40,0,6,48,48,1.0000,threads/SM
+OCC,uncoalesced,float,32,40,0,1,32,48,0.6667,threads/SM
+OCC,tiled,float,8,40,512,24,48,48,1.0000,threads/SM
+OCC,tiled,float,16,37,2048,6,48,48,1.0000,threads/SM
+OCC,tiled,float,32,38,8192,1,32,48,0.6667,threads/SM
