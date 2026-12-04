@@ -46,7 +46,7 @@ def sci(x):
     return f"{m}×10^{int(e)}"
 
 
-def fig(R, FIG, name, caption, width=11.5):
+def fig(R, FIG, name, caption, width=11):
     path = os.path.join(FIG, name)
     if os.path.exists(path):
         return R.figure(path, caption, width)
@@ -114,15 +114,13 @@ def performance(R, s, FIG):
     orow = s.get("omp_rows", {})
     if orow:
         gb12 = g(omp, 4000, 12, "t")
-        R.para(f"Figure {R.next_fig()} shows why cache blocking matters for parallel scaling. The "
+        R.para(f"Cache blocking also matters for parallel scaling. The "
                f"simplest parallelisation, a `parallel for` over the rows of the unblocked kernel, "
                f"reaches {f2(g(orow, 4, 'gflops'))} GFLOP/s with 4 threads and then stops "
                f"improving ({f2(g(orow, 12, 'gflops'))} GFLOP/s with 12 threads): every thread "
                f"streams B from DRAM, and the shared memory bus saturates. The blocked kernel "
                f"reuses each B panel from the L2 cache and reaches "
                f"{f2(2 * 4000 ** 3 / gb12 * 1e-9) if gb12 else '-'} GFLOP/s with 12 threads.")
-        fig(R, FIG, "fig_omp_blocking.png", "Throughput of the unblocked and cache-blocked OpenMP kernels, N = 4000",
-            width=10)
 
     R.h2("OpenMP Schedule Comparison")
     sch = s.get("sched", {})
@@ -170,9 +168,8 @@ def performance(R, s, FIG):
            f"{f3(c(8000, 'float', 'uncoalesced', 16))} s with 16 × 16 blocks and "
            f"{f3(c(8000, 'float', 'uncoalesced', 32))} s with 32 × 32 blocks. Coalescing is "
            f"worth a factor of about four to ten. Shared-memory tiling adds a further 20–30%. "
-           f"The gain from tiling is modest on this GPU because its 24 MB L2 cache and large L1 "
-           f"cache already capture much of the reuse that the naive kernel leaves to the "
-           f"hardware. The uncoalesced kernel is worse with 32 × 32 blocks because each warp "
+           f"The gain from tiling is modest because the large L1 and L2 caches already capture "
+           f"much of the reuse. The uncoalesced kernel is worse with 32 × 32 blocks because each warp "
            f"then spans 32 different rows, and so 32 cache lines, instead of 16.")
     rows = []
     for prec in ("double", "float"):
@@ -289,10 +286,9 @@ def results(R, s, FIG):
            f"{bestc[0]} ({ft(bestc[1].get('t'))} s, speedup {f2(bestc[1].get('S'))}) and the "
            f"worst is {worstc[0]} ({ft(worstc[1].get('t'))} s). Computation time hardly changes "
            f"between layouts, but communication grows with the number of processes, because "
-           f"every process needs its own copy of B. Few processes with many threads each "
-           f"therefore keep the replicated data and the message volume small. This is the main "
-           f"argument for hybrid programming on clusters of multicore nodes: one MPI process per "
-           f"node and OpenMP threads inside it.")
+           f"every process needs its own copy of B. Few processes with many threads keep the "
+           f"replicated data small, which is the main argument for one MPI process per node "
+           f"with OpenMP threads inside it.")
     fig(R, FIG, "fig_hybrid_omp.png", "Hybrid MPI + OpenMP: computation and communication time for each processes × threads layout")
 
     R.h2("Hybrid MPI + CUDA")
@@ -374,15 +370,14 @@ def scalability(R, s, FIG):
            f"communication. Two effects explain the drop. First, the replicated matrix B grows "
            f"as N², so the communication volume grows faster than the per-process work. "
            f"Second, eight processes no longer fit on the four performance cores.")
-    fig(R, FIG, "fig_mpi_weak.png", "MPI weak scaling: execution time (a) and weak-scaling efficiency (b)")
+    fig(R, FIG, "fig_mpi_weak.png", "MPI weak scaling: execution time (a) and weak-scaling efficiency (b)", width=9.5)
     R.h2("Extrapolation to a Cluster")
     R.para("On a real cluster, communication between nodes goes over a network with a "
            "bandwidth of about 10–25 GB/s (InfiniBand) and a latency of a few microseconds, "
            "instead of memory copies inside one node. The row-block algorithm sends "
            "(p − 1)·N² + 2N²(p − 1)/p elements. For N = 10000 in double precision on 8 nodes, "
-           "this is about 6.9 GB, or roughly 0.3–0.7 s on such a network. Each node would "
-           "compute for 2·10¹²/8 operations, about 10 s at the single-core rate measured here, "
-           "or about 1–2 s with all cores of a node. The ratio therefore stays well below one "
+           "this is about 6.9 GB, or 0.3–0.7 s, against about 1–2 s of computation per "
+           "multicore node. The ratio therefore stays well below one "
            "for large N, as measured in Section 6.1. For larger p, a 2-D decomposition (SUMMA) "
            "would cut the volume per process from O(N²) to O(N²/√p).")
 
@@ -407,9 +402,9 @@ def accuracy(R, s, FIG):
            "recursive summation is γ_N ≈ N·u.")
     N0 = 4000
     order = [("seq", "double"), ("omp", "double"), ("mpi_coll", "double"), ("hybrid_mpi_omp", "double"),
-             ("cuda_tiled16", "double"), ("cuda_tiled32", "double"), ("hybrid_mpi_cuda", "double"),
+             ("cuda_tiled16", "double"), ("hybrid_mpi_cuda", "double"),
              ("seq_nofma", "double"), ("omp_dot", "double"),
-             ("seq", "float"), ("cuda_naive16", "float"), ("cuda_tiled32", "float"),
+             ("seq", "float"), ("cuda_tiled32", "float"),
              ("omp_dot", "float"), ("seq_kahan", "float")]
     rows = []
     for tag, prec in order:
@@ -439,26 +434,21 @@ def accuracy(R, s, FIG):
         f"uses `omp simd reduction`, which keeps several partial sums in the vector lanes and "
         f"adds them at the end. Only {a('omp_dot', 'double', N0, 'ident'):.1f}% of its entries "
         f"match the sequential result, but its error is about half as large "
-        f"({sci(a('omp_dot', 'double', N0))}), because partial sums behave like a step towards "
-        f"pairwise summation, whose error grows more slowly than that of one long running sum.",
+        f"({sci(a('omp_dot', 'double', N0))}): partial sums act like pairwise summation.",
         f"**Precision dominates everything else.** Single precision is about eight to nine "
         f"orders of magnitude less accurate ({sci(a('seq', 'float', N0))} against "
         f"{sci(a('seq', 'double', N0))}). Every measured error stays far below the worst-case "
-        f"bound and grows roughly as √N (Figure {R.next_fig()}). This is the behaviour of "
-        f"rounding errors with random signs, which partly cancel. Kahan compensated summation "
-        f"in single precision reduces the error by a factor of about "
+        f"bound and grows roughly as √N (Figure {R.next_fig()}), as random-sign rounding "
+        f"errors partly cancel. Kahan compensated summation "
+        f"in single precision, a common remedy when FP64 is slow, reduces the error by a factor of about "
         f"{a('seq', 'float', N0) / a('seq_kahan', 'float', N0):.0f}, to "
         f"{sci(a('seq_kahan', 'float', N0))}, and makes it almost independent of N."
         if a('seq_kahan', 'float', N0) else "**Precision dominates everything else.**",
     ])
     R.table(["Version", "Precision", "‖ΔC‖_F/‖C‖_F", "max |Δc| / Σ|ab|", "Identical to seq."], rows,
             f"Floating-point error of each version against the extended-precision reference, N = {N0}",
-            col_widths=[3.8, 2.0, 3.2, 3.4, 3.0], font=9)
-    fig(R, FIG, "fig_accuracy.png", "Normwise relative error versus N in double (a) and single (b) precision")
-    R.para("In practice, results from different versions, compilers or devices should be "
-           "checked against an error bound, as every program here does, rather than for exact "
-           "equality. Mixed precision, with single-precision storage and compensated or "
-           "double-precision accumulation, is a common compromise when FP64 is slow.")
+            col_widths=[3.8, 2.0, 3.2, 3.4, 3.0], font=8.5)
+    fig(R, FIG, "fig_accuracy.png", "Normwise relative error versus N in double (a) and single (b) precision", width=9.5)
 
 
 # =============================================================================
@@ -470,11 +460,10 @@ def conclusion(R, s):
     omp10 = g(ov, "OpenMP", 10000)
     R.para("This project implemented large-scale dense matrix multiplication in six versions "
            "that share one verified code base: sequential, OpenMP, MPI (point-to-point and "
-           "collective), CUDA, hybrid MPI + OpenMP and hybrid MPI + CUDA. Every run checks "
-           "itself against a rounding-error bound.")
+           "collective), CUDA, hybrid MPI + OpenMP and hybrid MPI + CUDA.")
     R.para(f"Data locality matters more than raw parallelism. Cache blocking made the "
            f"sequential code about four times faster and was the precondition for OpenMP "
-           f"scaling. Without it, the threads saturate the memory bus at about four cores. On "
+           f"scaling. On "
            f"the GPU, coalesced accesses doubled the double-precision throughput and gave a "
            f"four- to ten-fold gain in single precision, where shared-memory tiling added a "
            f"further 20–30%. In double precision the consumer GPU is limited by its FP64 "
@@ -483,6 +472,6 @@ def conclusion(R, s):
            f"replicating B makes the communication-to-computation ratio grow with p and shrink "
            f"with N, so collectives and hybrid layouts with few processes win. All parallel "
            f"results are bit-for-bit identical to the sequential one; of summation order and "
-           f"precision, precision matters far more.")
-    R.para("Natural next steps are a 2-D (SUMMA) decomposition, overlapping communication "
-           "with computation, vendor libraries (BLAS, cuBLAS), and a multi-node cluster.")
+           f"precision, precision matters far more. Natural next steps are a 2-D (SUMMA) "
+           f"decomposition, overlapping communication with computation, and runs on a "
+           f"multi-node cluster.")

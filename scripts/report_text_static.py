@@ -10,17 +10,14 @@ def introduction(R):
            "codes. Linear solvers, simulations, signal processing and deep learning all spend most "
            "of their time in it. For two N × N matrices it needs 2N³ floating-point operations but "
            "only touches 3N² values. This high ratio of arithmetic to data makes it a good test "
-           "for parallel computers: a well-designed program should keep every core or GPU thread "
-           "busy, while a poorly designed one is held back by memory traffic or communication. "
-           "For N = 10000 one multiplication is two trillion operations, which takes minutes on "
-           "a single core.")
-    R.para("This project designs, implements and evaluates five versions of the same computation, "
-           "following the term-project requirements. The versions are a sequential C baseline, an "
+           "for parallel computers: a good program keeps every core or GPU thread busy, while a "
+           "poor one is held back by memory traffic or communication.")
+    R.para("This project designs, implements and evaluates six versions of the same computation, "
+           "following the term-project requirements: a sequential C baseline, an "
            "OpenMP shared-memory version, an MPI distributed-memory version, a CUDA GPU version "
            "with shared-memory tiling, and two hybrid versions (MPI + OpenMP and MPI + CUDA). All "
-           "versions share one code base. They multiply bit-identical input matrices and check "
-           "their own results against a higher-precision reference, so the performance numbers "
-           "always belong to correct programs.")
+           "versions share one code base, multiply identical inputs and verify their own "
+           "results against a higher-precision reference.")
     R.para("Section 2 reviews the programming models, Sections 3 and 4 give the methodology "
            "and design, Sections 5 to 7 the performance, results and scalability, Section 8 "
            "the floating-point accuracy, and Section 9 concludes.")
@@ -40,9 +37,7 @@ def background(R):
            "explicit. Point-to-point communication (MPI_Send and MPI_Recv) moves a message "
            "between two ranks, matched by source, tag and communicator. Collective operations "
            "(MPI_Bcast, MPI_Scatterv, MPI_Gatherv, MPI_Reduce) involve every process of a "
-           "communicator and are implemented internally with tree or pipeline algorithms. "
-           "MPI_Wtime provides the wall-clock timer used for all MPI measurements in this work. "
-           "Because data must be copied between address spaces, the main costs of an MPI program "
+           "communicator and are implemented with tree or pipeline algorithms. Because data must be copied between address spaces, the main costs of an MPI program "
            "are message latency, bandwidth and load imbalance.")
     R.h2("OpenMP")
     R.para("OpenMP is a directive-based API for shared-memory multithreading in C, C++ and "
@@ -52,19 +47,17 @@ def background(R):
            "`#pragma omp for` splits loop iterations among the threads, and the schedule clause "
            "controls how: static gives fixed chunks, dynamic hands chunks out on request, guided "
            "uses chunks of decreasing size, and runtime defers the choice to OMP_SCHEDULE or "
-           "omp_set_schedule. Data-sharing clauses (shared, private, firstprivate) decide what "
-           "each thread sees, and the reduction clause gives every thread a private copy of an "
-           "accumulator and combines the copies at the end. These features avoid race conditions "
-           "without explicit locks.")
+           "omp_set_schedule. Data-sharing clauses (shared, private) decide what each thread "
+           "sees, and the reduction clause gives every thread a private accumulator that is "
+           "combined at the end, avoiding races without locks.")
     R.h2("CUDA")
     R.para("CUDA is NVIDIA's platform for general-purpose GPU programming. A program has host "
            "code, which runs on the CPU, and device code (kernels marked __global__), which the "
            "GPU runs with thousands of threads in parallel. Threads are grouped into blocks and "
            "blocks into a grid. Each thread finds its data from blockIdx, blockDim and threadIdx. "
-           "Host and device memories are separate, so data is moved explicitly with cudaMemcpy. "
-           "The device memory hierarchy has a large but slow global memory, a small and fast "
-           "on-chip shared memory per block, and registers per thread. Shared memory lets the "
-           "threads of a block cooperate after a __syncthreads() barrier. Performance depends "
+           "Data is moved between host and device memory with cudaMemcpy. The device has a "
+           "large but slow global memory, fast on-chip shared memory per block (synchronised "
+           "with __syncthreads()), and registers per thread. Performance depends "
            "on three things: (i) enough resident warps to hide memory latency (occupancy), "
            "(ii) coalesced global accesses, where the 32 threads of a warp read consecutive "
            "addresses, and (iii) reusing data from shared memory instead of global memory.")
@@ -94,14 +87,12 @@ def methodology(R, sysinfo):
     R.table(["Component", "Specification"], sysinfo, "Hardware and software of the test platform",
             col_widths=[4.5, 11.5])
     R.h2("Input Data and Precision")
-    R.para("Reading two 800 MB matrices from disk would dominate the run time. Every element is "
-           "therefore computed with a 64-bit integer hash (splitmix64) of the matrix identifier "
+    R.para("Every input element is computed with a 64-bit integer hash (splitmix64) of the matrix identifier "
            "and its row and column indices, scaled to [-1, 1). Any process, thread or GPU can "
            "produce any element on its own, and every version multiplies exactly the same "
            "matrices. The programs use double precision (64-bit IEEE-754) by default. Compiling "
            "with -DUSE_FLOAT gives single-precision (32-bit) builds, which are used in the "
-           "accuracy study. All matrices are stored row-major in contiguous 64-byte-aligned 1-D "
-           "arrays.")
+           "accuracy study. Matrices are stored row-major in aligned 1-D arrays.")
     R.h2("Timing and Verification")
     R.para("Only the multiplication is timed, not the matrix generation. The timers are "
            "clock_gettime or omp_get_wtime for the shared-memory codes and MPI_Wtime for the "
@@ -211,9 +202,8 @@ MPI_Gatherv (C_loc, cnt[rank], ..., C, cnt, disp, MPI_DOUBLE, 0, comm); /* 3 */"
         "**tiled** is the shared-memory version. Each block computes a TILE × TILE tile of C. "
         "For each step along k, the threads load one tile of A and one tile of B into "
         "__shared__ arrays with coalesced loads, synchronise, and perform TILE multiply-adds "
-        "from on-chip memory. Each global value is then reused TILE times, which divides the "
-        "global-memory traffic by TILE. Out-of-range elements are padded with zeros, so any "
-        "N is supported.",
+        "from on-chip memory, dividing global-memory traffic by TILE. Zero padding supports "
+        "any N.",
     ])
     R.code("""
 for (t = 0; t < N; t += TILE) {
