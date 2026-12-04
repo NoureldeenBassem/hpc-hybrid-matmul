@@ -98,13 +98,13 @@ class Report:
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             _spacing(p.paragraph_format, 0, 4, 1.15)
             r = p.add_run(txt); _set_font(r, size, bold)
-        for _ in range(4):
+        for _ in range(2):
             d.add_paragraph().paragraph_format.space_before = Pt(0)
         p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run(title); _set_font(r, 20, True)
         p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run(subtitle); _set_font(r, 14, False)
-        for _ in range(3):
+        for _ in range(1):
             d.add_paragraph()
         p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run("Prepared by"); _set_font(r, 12, True)
@@ -126,7 +126,7 @@ class Report:
             for c in row.cells:
                 for pp in c.paragraphs:
                     _spacing(pp.paragraph_format, 3, 3, 1.0)
-        for _ in range(3):
+        for _ in range(1):
             d.add_paragraph()
         for txt in bottom:
             p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER

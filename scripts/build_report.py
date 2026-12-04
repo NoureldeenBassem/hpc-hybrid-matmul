@@ -21,6 +21,11 @@ FIG = os.path.join(ROOT, "report", "figures")
 
 MEMBERS = [
     ("Noureldin Bassem Mohamed", "20223888"),
+    ("Faris Mohamed", "20222110"),
+    ("Abdelrhman Fawzy", "20221820"),
+    ("Abdelrhman Kamel", "20224281"),
+    ("Abraam Albert", "20223025"),
+    ("Mohamed Ashraf", "20224193"),
 ]
 
 
