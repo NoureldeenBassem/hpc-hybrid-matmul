@@ -1,8 +1,0 @@
-cuda_tiled16     N= 2000  max|C-C_numpy|=2.416e-13  max err/bound=2.216e-03  rel.Frobenius=1.540e-15  PASSED
-hybrid_mpi_cuda  N= 2000  max|C-C_numpy|=2.416e-13  max err/bound=2.216e-03  rel.Frobenius=1.540e-15  PASSED
-hybrid_mpi_omp   N= 2000  max|C-C_numpy|=2.416e-13  max err/bound=2.216e-03  rel.Frobenius=1.540e-15  PASSED
-mpi_coll         N= 2000  max|C-C_numpy|=2.416e-13  max err/bound=2.216e-03  rel.Frobenius=1.540e-15  PASSED
-mpi_p2p          N= 2000  max|C-C_numpy|=2.416e-13  max err/bound=2.216e-03  rel.Frobenius=1.540e-15  PASSED
-omp              N= 2000  max|C-C_numpy|=2.416e-13  max err/bound=2.216e-03  rel.Frobenius=1.540e-15  PASSED
-seq              N= 2000  max|C-C_numpy|=2.416e-13  max err/bound=2.216e-03  rel.Frobenius=1.540e-15  PASSED
-ALL PASSED

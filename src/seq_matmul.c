@@ -1,105 +1,98 @@
 /*
- * seq_matmul.c  --  1. Sequential baseline
- * ---------------------------------------------------------------------------
- * Single-threaded C = A x B.  Its run time T_seq(N) is the reference used to
- * compute every speedup S = T_seq / T_parallel in the report.
+ * seq_matmul.c  --  1. Sequential version (baseline)
+ * ----------------------------------------------------------------------------
+ * One thread. Its time T_seq is the reference for every speedup:
+ *     speedup S = T_seq / T_parallel,   efficiency E = S / cores
  *
- * Kernels (-k):
- *   blocked (default) cache-blocked i-k-j kernel shared by all CPU versions
- *          (see matmul_tile in common.h)
- *   ikj    plain i-k-j loop order, no cache blocking (memory-bound for big N)
- *   ijk    textbook i-j-k triple loop (strided access to B) - shown only to
- *          illustrate why the loop order matters
- *   kahan  i-j-k with Kahan compensated summation (on B transposed) - used in
- *          the floating-point accuracy study to show how the summation
- *          algorithm, not just the precision, controls the rounding error
+ * Kernels:
+ *   blocked  tiled i-k-j multiply (default, shared by all CPU versions)  <- REQUIRED
+ *   ikj      plain i-k-j loop without tiling                     <- EXTRA
+ *   ijk      textbook i-j-k loop: the inner loop jumps down B    <- EXTRA
+ *   kahan    i-j-k with Kahan compensated summation              <- EXTRA
+ * The EXTRA kernels are not required by the project PDF. They are used in the
+ * report: ikj and ijk in Table 2 (effect of loop order and tiling), kahan in
+ * the accuracy chapter (Table 9).
  *
- * Build : gcc -O3 -march=native -o seq_matmul seq_matmul.c -lm
- * Run   : ./seq_matmul -n 4000 [-k blocked|ikj|ijk|kahan] [--dump file] [--noverify]
+ * Build: gcc -O3 -march=native -o seq_matmul seq_matmul.c -lm
+ * Run  : ./seq_matmul 2000                  (n)
+ *        ./seq_matmul 2000 ijk              (n, kernel)
+ *        ./seq_matmul 2000 blocked seq.bin  (n, kernel, file for compare_accuracy)
  */
 #include "common.h"
 
-/* Tag written into --dump files.  The Makefile also builds this program with
- * -ffp-contract=off -DSEQ_TAG="seq_nofma" (no fused multiply-add) for the
- * floating-point accuracy study.                                          */
-#ifndef SEQ_TAG
-#define SEQ_TAG "seq"
-#endif
-
-/* Textbook loop order: inner loop walks down a column of B (stride N). */
-static void matmul_ijk(const real *A, const real *B, real *C, int N)
+/* EXTRA (not required by the project PDF): report Table 2.
+ * Textbook i-j-k loop: C[i][j] = sum over k of A[i][k] * B[k][j].
+ * B is read down a column (stride n), which is slow for the cache. */
+static void multiply_ijk(const real *A, const real *B, real *C, int n)
 {
-    for (int i = 0; i < N; i++)
-        for (int j = 0; j < N; j++) {
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) {
             real sum = 0;
-            for (int k = 0; k < N; k++)
-                sum += A[IDX(i, k, N)] * B[IDX(k, j, N)];
-            C[IDX(i, j, N)] = sum;
+            for (int k = 0; k < n; k++)
+                sum += A[IDX(i, k, n)] * B[IDX(k, j, n)];
+            C[IDX(i, j, n)] = sum;
         }
 }
 
-/* Kahan (compensated) summation of each dot product.  B is transposed
- * first so that both operands are read with unit stride.  The compiler
- * must NOT reassociate here, so this file is never built with -ffast-math. */
-static void matmul_kahan(const real *A, const real *B, real *C, int N)
+/* EXTRA (not required by the project PDF): report Table 9 (accuracy).
+ * Kahan summation: 'comp' keeps the small part lost in each addition and adds
+ * it back in the next one, so the rounding error of the sum is much smaller.
+ * B is transposed first so both operands are read along rows.               */
+static void multiply_kahan(const real *A, const real *B, real *C, int n)
 {
-    real *BT = (real *)xmalloc((size_t)N * N * sizeof(real));
-    for (int i = 0; i < N; i++)
-        for (int j = 0; j < N; j++)
-            BT[IDX(j, i, N)] = B[IDX(i, j, N)];
-    for (int i = 0; i < N; i++)
-        for (int j = 0; j < N; j++) {
-            const real *a = &A[IDX(i, 0, N)], *b = &BT[IDX(j, 0, N)];
-            real sum = 0, comp = 0;   /* no -ffast-math: order is kept */
-            for (int k = 0; k < N; k++) {
-                real y = a[k] * b[k] - comp;
+    real *BT = new_matrix(n, n);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            BT[IDX(j, i, n)] = B[IDX(i, j, n)];
+
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) {
+            real sum = 0, comp = 0;
+            for (int k = 0; k < n; k++) {
+                real y = A[IDX(i, k, n)] * BT[IDX(j, k, n)] - comp;
                 real t = sum + y;
                 comp = (t - sum) - y;
                 sum = t;
             }
-            C[IDX(i, j, N)] = sum;
+            C[IDX(i, j, n)] = sum;
         }
     free(BT);
 }
 
 int main(int argc, char *argv[])
 {
-    int N = 2000, verify = 1;
-    const char *kernel = "blocked", *dump = NULL;
-    for (int a = 1; a < argc; a++) {
-        if (!strcmp(argv[a], "-n") && a + 1 < argc)       N = atoi(argv[++a]);
-        else if (!strcmp(argv[a], "-k") && a + 1 < argc)  kernel = argv[++a];
-        else if (!strcmp(argv[a], "--dump") && a + 1 < argc) dump = argv[++a];
-        else if (!strcmp(argv[a], "--noverify"))          verify = 0;
-        else { fprintf(stderr, "usage: %s -n N [-k blocked|ikj|ijk|kahan] [--dump f] [--noverify]\n", argv[0]); return 1; }
-    }
+    int n        = (argc > 1) ? atoi(argv[1]) : 2000;     /* matrix size          */
+    char *kernel = (argc > 2) ? argv[2] : "blocked";      /* which kernel (only "blocked" is required) */
+    char *file   = (argc > 3) ? argv[3] : NULL;           /* optional sample file */
 
-    size_t bytes = (size_t)N * N * sizeof(real);
-    real *A = (real *)xmalloc(bytes), *B = (real *)xmalloc(bytes), *C = (real *)xmalloc(bytes);
-    fill_matrix_rows(A, 0, 0, N, N);
-    fill_matrix_rows(B, 1, 0, N, N);
+    real *A = new_matrix(n, n);
+    real *B = new_matrix(n, n);
+    real *C = new_matrix(n, n);
+    fill_matrix(A, 0, 0, n, n);
+    fill_matrix(B, 1, 0, n, n);
 
-    result_t r;
-    result_init(&r, "seq", kernel, N);
+    double start = get_time();
+    if      (strcmp(kernel, "ikj")   == 0) multiply_rows_ikj(A, B, C, n, n);     /* EXTRA */
+    else if (strcmp(kernel, "ijk")   == 0) multiply_ijk(A, B, C, n);             /* EXTRA */
+    else if (strcmp(kernel, "kahan") == 0) multiply_kahan(A, B, C, n);           /* EXTRA */
+    else                                   matmul_rows_blocked(A, B, C, n, n);   /* REQUIRED (default) */
+    double end = get_time();
 
-    double t0 = wall_time();
-    if (!strcmp(kernel, "ijk"))        matmul_ijk(A, B, C, N);
-    else if (!strcmp(kernel, "kahan")) matmul_kahan(A, B, C, N);
-    else if (!strcmp(kernel, "ikj"))   matmul_rows_ikj(A, B, C, 0, N, N);
-    else                               matmul_rows_blocked(A, B, C, N, N);
-    double t1 = wall_time();
-
-    r.t_total = r.t_comp = t1 - t0;
-    r.checksum = checksum_matrix(C, N);
-    r.pass = verify ? verify_result(C, N, &r.max_rel_err) : 1;
-    result_print(&r);
-    if (dump) {
-        char tag[32];
-        if (!strcmp(kernel, "blocked")) snprintf(tag, sizeof tag, "%s", SEQ_TAG);
-        else                        snprintf(tag, sizeof tag, "seq_%s", kernel);
-        dump_sample_rows(dump, tag, C, N);
+    printf("Sequential  n = %d, kernel = %s\n", n, kernel);
+    printf("Time        = %.4f s  (%.2f GFLOP/s)\n", end - start, 2.0 * n * n * (double)n / (end - start) * 1e-9);
+    printf("Result      = %s\n", check_result(C, n) ? "PASSED" : "FAILED");
+    if (file) {                                           /* name used by compare_accuracy */
+        char name[32];
+        /* EXTRA: the no-FMA build (seq_matmul_nofma) is used only in report Table 9 */
+#ifdef NOFMA
+        snprintf(name, sizeof name, "seq_nofma");
+#else
+        if (strcmp(kernel, "blocked") == 0) snprintf(name, sizeof name, "seq");
+        else                                snprintf(name, sizeof name, "seq_%s", kernel);
+#endif
+        save_sample_rows(file, name, C, n);
     }
 
     free(A); free(B); free(C);
-    return r.pass ? 0 : 2;
+    return 0;
 }

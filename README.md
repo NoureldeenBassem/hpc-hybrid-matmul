@@ -2,174 +2,104 @@
 
 ## Hybrid MPI + OpenMP + CUDA Large-Scale Matrix Multiplication
 
-This project computes **C = A × B** for dense N × N matrices (up to 10000 × 10000)
-with six implementations. It measures how each one performs and scales, and how
-accurate its floating-point results are. All programs multiply exactly the same
-matrices (a deterministic hash generator), and every program checks its own
-result.
+The programs compute **C = A × B** for dense n × n matrices (tested up to
+10000 × 10000). All versions multiply exactly the same matrices, use the same
+tiled CPU multiply, and check their own result.
 
-| # | Program | Source | Parallel model |
-|---|---------|--------|----------------|
-| 1 | `seq_matmul`      | `src/seq_matmul.c`      | Sequential baseline (cache-blocked i-k-j kernel, plus `ikj`, `ijk` and `kahan` variants) |
-| 2 | `omp_matmul`      | `src/omp_matmul.c`      | OpenMP `parallel for collapse(2)` over cache tiles, `reduction`, `schedule(runtime)` (static / dynamic / guided) |
-| 3 | `mpi_matmul`      | `src/mpi_matmul.c`      | MPI row-block domain decomposition, point-to-point (`-m p2p`) or collectives (`-m coll`) |
-| 4 | `cuda_matmul`     | `src/cuda_matmul.cu` + `src/cuda_kernels.cu` | CUDA naive / uncoalesced / **tiled shared-memory** kernels, 16×16 and 32×32 blocks |
-| 5a | `hybrid_mpi_omp`  | `src/hybrid_mpi_omp.c`  | MPI across nodes + OpenMP threads inside each node |
-| 5b | `hybrid_mpi_cuda` | `src/hybrid_mpi_cuda.c` | MPI across nodes + one GPU per MPI process (node-local rank → GPU) |
-| – | `compare_accuracy` | `src/compare_accuracy.c` | Floating-point error of each version against an 80-bit long-double reference |
+| # | File | Version |
+|---|------|---------|
+| 1 | `src/seq_matmul.c` | Sequential baseline (tiled i-k-j; also `ikj`, `ijk`, `kahan` kernels) |
+| 2 | `src/omp_matmul.c` | OpenMP: `parallel for`, `reduction`, static / dynamic / guided schedules |
+| 3 | `src/mpi_matmul.c` | MPI: row-block decomposition, point-to-point or collective communication |
+| 4 | `src/cuda_matmul.cu` | CUDA: naive, uncoalesced and shared-memory tiled kernels, 16×16 / 32×32 blocks |
+| 5a | `src/hybrid_mpi_omp.c` | MPI across nodes + OpenMP threads inside each process |
+| 5b | `src/hybrid_mpi_cuda.cu` | MPI across nodes + one GPU per process |
+| – | `src/compare_accuracy.c` | Floating-point error of every version against an 80-bit reference |
+| – | `src/common.h` | Shared code: number type, input matrices, tiled multiply, result check |
 
-`src/common.h` holds the shared code: the precision switch (`double` by default,
-`float` with `-DUSE_FLOAT`), the matrix generator, the cache-blocked kernel used
-by every CPU version, the verification and the uniform output format.
-
----
+The technical report and the presentation are in `report/`.
 
 ## 1. Requirements
 
-* Linux (or **WSL 2** on Windows), with a C compiler that supports OpenMP (gcc ≥ 9)
-* An MPI implementation (Open MPI or MPICH) that provides `mpicc` and `mpirun`
-* The CUDA toolkit (`nvcc`) and an NVIDIA GPU, needed only for the CUDA and MPI+CUDA programs
-* Python 3 with `matplotlib`, needed only to regenerate the figures
+* Linux or WSL 2 (Ubuntu) with `gcc` (OpenMP support)
+* Open MPI or MPICH (`mpicc`, `mpirun`)
+* CUDA toolkit (`nvcc`) and an NVIDIA GPU, only for the CUDA programs
 
 On Ubuntu / WSL:
 
-```bash
-sudo apt install build-essential openmpi-bin libopenmpi-dev nvidia-cuda-toolkit
-```
+    sudo apt install build-essential openmpi-bin libopenmpi-dev nvidia-cuda-toolkit
 
 ## 2. Compilation
 
-```bash
-make                    # every program, double precision, plus the float variants (*_f)
-make cpu                # CPU programs only (no CUDA toolkit needed)
-make CUDA_ARCH=sm_86    # pick your GPU architecture (default sm_89 = RTX 40xx)
-make CUDA_HOME=/usr/local/cuda   # where libcudart lives, if not in a default path
-make clean
-```
+    make              # all programs
+    make cpu          # CPU programs only (no CUDA toolkit needed)
+    make ARCH=sm_86   # choose the GPU architecture (default sm_89 = RTX 40xx)
+    make clean
 
-The binaries are written to `bin/`. You can also compile each program by hand:
-
-```bash
-gcc   -O3 -march=native            -o seq_matmul      src/seq_matmul.c      -lm
-gcc   -O3 -march=native -fopenmp   -o omp_matmul      src/omp_matmul.c      -lm
-mpicc -O3 -march=native            -o mpi_matmul      src/mpi_matmul.c      -lm
-nvcc  -O3 -arch=sm_89              -o cuda_matmul     src/cuda_matmul.cu src/cuda_kernels.cu
-mpicc -O3 -march=native -fopenmp   -o hybrid_mpi_omp  src/hybrid_mpi_omp.c  -lm
-nvcc  -O3 -arch=sm_89 -c src/cuda_kernels.cu -o cuda_kernels.o
-mpicc -O3 -o hybrid_mpi_cuda src/hybrid_mpi_cuda.c cuda_kernels.o -L/usr/local/cuda/lib64 -lcudart -lstdc++ -lm
-```
-
-Add `-DUSE_FLOAT` to any of these lines to build the single-precision version.
+Programs are written to `bin/`. `make` also builds `seq_matmul_f`, `omp_matmul_f`, `cuda_matmul_f` (single
+precision, `-DUSE_FLOAT`) and `seq_matmul_nofma` (no fused multiply-add,
+`-ffp-contract=off`) for the accuracy study. Each program can also be built by
+hand (inside `src/`) with the command written at the top of its source file.
 
 ## 3. Running
 
-Every program takes `-n N` (matrix size, default 2000). Each one prints a
-readable summary and one machine-readable line that starts with `CSV,`.
+All arguments are optional and positional. The last argument of every program
+is an optional file name where 64 sample rows of C are saved for
+`compare_accuracy`.
 
-```bash
-# 1. sequential baseline
-./bin/seq_matmul -n 4000                 # -k blocked (default) | ikj | ijk | kahan
+    ./bin/seq_matmul 4000                          # n
+    ./bin/seq_matmul 2000 ijk                      # n, kernel: blocked | ikj | ijk | kahan
 
-# 2. OpenMP: threads, schedule kind and chunk, kernel
-./bin/omp_matmul -n 4000 -t 8 -s static
-./bin/omp_matmul -n 4000 -t 8 -s dynamic -c 16
-./bin/omp_matmul -n 4000 -t 8 -s guided
-./bin/omp_matmul -n 4000 -t 8 -k dot     # dot-product kernel with omp simd reduction
-./bin/omp_matmul -n 4000 -t 8 -k rows    # unblocked row-parallel kernel (memory bound)
+    ./bin/omp_matmul 4000 8                        # n, threads
+    ./bin/omp_matmul 4000 12 dynamic 1             # n, threads, schedule, chunk (0 = default)
+    ./bin/omp_matmul 4000 8 static 0 dot           # ..., kernel: blocked | rows | dot
 
-# 3. MPI: collectives (default) or point-to-point
-mpirun -np 4 ./bin/mpi_matmul -n 4000 -m coll
-mpirun -np 4 ./bin/mpi_matmul -n 4000 -m p2p
+    mpirun -np 4 ./bin/mpi_matmul 4000 coll        # n, mode: p2p | coll
+    mpirun -np 4 ./bin/mpi_matmul 4000 p2p
 
-# 4. CUDA: kernel and block size
-./bin/cuda_matmul -n 4000 -k tiled -b 32
-./bin/cuda_matmul -n 4000 -k naive -b 16
-./bin/cuda_matmul -n 4000 -k uncoalesced -b 16
-./bin/cuda_matmul -n 4000 -k tiled -b 32 --pinned    # page-locked host memory
-./bin/cuda_matmul --info                             # device + occupancy table
+    ./bin/cuda_matmul 8000 tiled 16                # n, kernel: naive | uncoalesced | tiled, block: 16 | 32
+    ./bin/cuda_matmul 8000 tiled 16 pinned         # page-locked host memory
 
-# 5a. hybrid MPI + OpenMP  (P processes x T threads)
-mpirun -np 2 --bind-to none -x OMP_NUM_THREADS=6 ./bin/hybrid_mpi_omp -n 8000 -t 6
+    mpirun -np 2 --bind-to none ./bin/hybrid_mpi_omp 4000 6    # n, threads per process
+    mpirun -np 2 ./bin/hybrid_mpi_cuda 8000                    # n
 
-# 5b. hybrid MPI + CUDA    (each process drives a GPU)
-mpirun -np 2 ./bin/hybrid_mpi_cuda -n 8000 -b 32
+Each program prints its time (and, depending on the version, the
+communication time, the GPU copy and kernel times and the occupancy), the
+largest relative error, and `Result = PASSED` when C is correct.
 
-# accuracy study: dump 64 sampled rows, then compare them with a long-double reference
-./bin/seq_matmul    -n 2000 --dump seq.bin
-./bin/cuda_matmul_f -n 2000 --dump cuda_f.bin
-./bin/compare_accuracy seq.bin cuda_f.bin
-```
+## 4. Floating-point accuracy comparison
 
-Common options: `--dump file` writes the sampled rows for the accuracy tool, and
-`--noverify` skips the self-check.
+    ./bin/seq_matmul 4000 blocked seq.bin
+    ./bin/omp_matmul 4000 8 static 0 blocked omp.bin
+    mpirun -np 4 ./bin/mpi_matmul 4000 coll mpi.bin
+    ./bin/cuda_matmul 4000 tiled 16 pageable cuda.bin
+    ./bin/compare_accuracy seq.bin omp.bin mpi.bin cuda.bin
 
-On a machine with fewer cores than MPI processes, add `--oversubscribe` to
-`mpirun`. For the hybrid version, add `--bind-to none` so that the threads of
-one process are not all pinned to a single core.
+`compare_accuracy` prints the normwise and largest scaled error of each file
+against an 80-bit reference, and the percentage of entries that are bit-for-bit
+equal to the first file.
 
-**WSL 2 only:** if `hybrid_mpi_cuda` prints `no CUDA device` under `mpirun`, a
-native Linux `libcuda.so` is being loaded instead of the WSL driver. Put the WSL
-driver directory first on every rank's library path (the experiment script does
-this automatically):
+## 5. Correctness check
 
-```bash
-mpirun -np 2 -x LD_LIBRARY_PATH=/usr/lib/wsl/lib ./bin/hybrid_mpi_cuda -n 8000
-```
+Every program recomputes 48 entries of C (the 4 corners and 44 random ones) in
+80-bit `long double` and checks the rounding-error bound
 
-### Correctness check
+    |C_ij - exact_ij| <= (n + 2) * u * sum_k |a_ik * b_kj|
 
-Every program recomputes 48 entries of C, including the four corners, in 80-bit
-`long double` directly from the generator. It accepts each entry only if it
-satisfies the classical rounding-error bound of a length-N dot product:
+where u is 2^-53 for double and 2^-24 for float. All CPU versions add the terms
+of each C_ij in the same order, so their results are bit-for-bit identical.
 
-    |C_ij - exact_ij| <= (N+2) * u * sum_k |a_ik * b_kj|
+## 6. Extra parts (not required by the project description)
 
-Here `u` is the unit roundoff, 2^-53 for double and 2^-24 for float. The result
-line shows `verification : PASSED` and the exit code is 0. An indexing or
-communication bug produces errors of the same order as the entries themselves,
-so it always fails this check. The CPU versions (sequential, OpenMP, MPI and
-MPI+OpenMP) add the terms in the same order, so their results are also
-**bit-for-bit identical**: `compare_accuracy` reports `identical_to_seq = 100%`.
+These parts go beyond the project requirements. They are kept because the
+report uses them, and they are marked `EXTRA` in the source code.
 
-### Independent check against NumPy
+| Extra part | File | Used in the report |
+|------------|------|--------------------|
+| `ikj` and `ijk` kernels | `src/seq_matmul.c`, `src/common.h` | Table 2: effect of loop order and tiling |
+| `kahan` kernel, `seq_matmul_nofma` build | `src/seq_matmul.c`, `Makefile` | Table 9: accuracy |
+| `rows` and `dot` OpenMP kernels | `src/omp_matmul.c` | Figure 2, Table 9 |
+| pinned host memory | `src/cuda_matmul.cu` | Figure 4: GPU transfers |
+| load imbalance (MPI_Reduce of compute times) | `src/mpi_matmul.c` | Section 4.3 |
+| GPU time breakdown per process | `src/hybrid_mpi_cuda.cu` | Figure 8 |
 
-`scripts/check_numpy.py` rebuilds A and B in Python from the same generator,
-multiplies them with NumPy (OpenBLAS, which shares no code with this project)
-and compares the rows each program wrote with `--dump`:
-
-```bash
-./bin/seq_matmul -n 2000 --dump seq.bin      # same for every other program
-python3 scripts/check_numpy.py *.bin
-```
-
-All seven runs (sequential, OpenMP, MPI p2p, MPI collectives, CUDA,
-MPI+OpenMP, MPI+CUDA) agree with NumPy to a relative error of 1.5e-15, well
-inside the rounding-error bound (`results/numpy_check.txt`). The same script
-reports `FAILED` if one entry is changed by only 1e-9.
-
-## 4. Reproducing every experiment of the report
-
-```bash
-make
-bash scripts/run_experiments.sh          # all sections (about 1 hour on a laptop)
-bash scripts/run_experiments.sh omp mpi  # or only some sections:
-                                         # seq omp sched mpi weak cuda occ hyomp hycuda acc
-python3 scripts/make_plots.py            # figures -> report/figures, numbers -> results/summary.json
-python3 scripts/build_report.py          # report/Report.docx (then exported to PDF)
-```
-
-`results/*.csv` holds every measurement (all repetitions). `results/logs/` holds
-the full program output, and `results/system_info.txt` describes the test
-machine.
-
-## 5. Folder layout
-
-```
-Submission/
-├── README.md               this file
-├── Makefile
-├── src/                    documented source code (C, CUDA)
-├── scripts/                experiment driver, plotting, report generator
-├── results/                raw CSV measurements, logs, accuracy data
-└── report/                 Report.pdf (technical report), Report.docx, figures/
-```

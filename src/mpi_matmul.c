@@ -1,176 +1,131 @@
 /*
- * mpi_matmul.c  --  3. MPI distributed-memory version
- * ---------------------------------------------------------------------------
- * Domain decomposition : 1-D row-block distribution (Lecture 2, "MPI Matrix
- *                        Multiplication": from = myrank*n/p, to = ...).
- *                        Rank r owns rows [off[r], off[r]+rows[r]) of A and C
- *                        and needs ALL of B.  N need not be divisible by p:
- *                        the first N % p ranks get one extra row.
+ * mpi_matmul.c  --  3. MPI version (distributed memory)
+ * ----------------------------------------------------------------------------
+ * Domain decomposition (row blocks, extending the Lecture 2 example): rank r
+ * owns a block of n/p consecutive rows of A and C (the first n % p ranks get
+ * one extra row) and needs ALL of B.
  *
- *   rank 0 (root)          ranks 1..p-1
- *   generate A, B
- *   --- distribution -----------------------------------------------------
- *   A block r  -> rank r   (p2p: MPI_Send / MPI_Recv   coll: MPI_Scatterv)
- *   B          -> all      (p2p: MPI_Send / MPI_Recv   coll: MPI_Bcast)
- *   --- computation (no communication) -----------------------------------
- *   C_r = A_r x B          (same cache-blocked kernel as the sequential code)
- *   --- result gathering -------------------------------------------------
- *   C block r  -> rank 0   (p2p: MPI_Send / MPI_Recv   coll: MPI_Gatherv)
- *   --- statistics --------------------------------------------------------
- *   MPI_Reduce(MAX / MIN) of the compute times  -> load imbalance
+ *   1. distribution : rows of A to each rank, B to every rank
+ *   2. computation  : each rank computes its rows of C (no communication)
+ *   3. gathering    : the rows of C go back to rank 0
  *
- * -m p2p  : point-to-point only, exactly the pattern of the lecture slides
- *           (root loops over the workers with MPI_Send).
- * -m coll : collective operations (MPI_Bcast, MPI_Scatterv, MPI_Gatherv,
- *           MPI_Reduce), tree-based inside the MPI library.
+ * Modes:
+ *   p2p   point-to-point: rank 0 loops over the ranks with MPI_Send / MPI_Recv
+ *   coll  collectives: MPI_Bcast, MPI_Scatterv, MPI_Gatherv (tree-based)
  *
- * Communication overhead analysis: MPI_Barrier separates the three phases
- * and MPI_Wtime (Lecture 2) times each of them, so
- *       t_comm = t_distribution + t_gather ,   t_comp = max_r t_comp(r)
- * and the program prints the comm/comp ratio and the bytes moved.
+ * Communication overhead: MPI_Barrier + MPI_Wtime time each phase, and the
+ * program prints T_comm / T_comp. MPI_Reduce gives the slowest and fastest
+ * compute time (load imbalance).
+ * Strong scaling: same n, more processes. Weak scaling: n grows with p.
  *
- * Build : mpicc -O3 -march=native -o mpi_matmul mpi_matmul.c -lm
- * Run   : mpirun -np 4 ./mpi_matmul -n 4000 [-m p2p|coll] [--dump f] [--noverify]
+ * Build: mpicc -O3 -march=native -o mpi_matmul mpi_matmul.c -lm
+ * Run  : mpirun -np 4 ./mpi_matmul 2000 p2p             (n, mode)
+ *        mpirun -np 4 ./mpi_matmul 2000 coll
+ *        mpirun -np 4 ./mpi_matmul 2000 coll mpi.bin    (..., file for compare_accuracy)
  */
 #include <mpi.h>
 #include "common.h"
 
 #ifdef USE_FLOAT
-#define MPI_REAL_T MPI_FLOAT
+#define MPI_REAL_TYPE MPI_FLOAT
 #else
-#define MPI_REAL_T MPI_DOUBLE
+#define MPI_REAL_TYPE MPI_DOUBLE
 #endif
-
-#define TAG_A 1
-#define TAG_B 2
-#define TAG_C 3
 
 int main(int argc, char *argv[])
 {
-    int my_rank, comm_sz;
-    MPI_Init(&argc, &argv);
-    MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
-    MPI_Comm_size(MPI_COMM_WORLD, &comm_sz);
+    int myrank, p;
+    MPI_Status status;
 
-    /* ---- command line (every rank parses argv; only rank 0 prints) ---- */
-    int N = 2000, verify = 1, use_coll = 1;
-    const char *dump = NULL;
-    for (int a = 1; a < argc; a++) {
-        if (!strcmp(argv[a], "-n") && a + 1 < argc)        N = atoi(argv[++a]);
-        else if (!strcmp(argv[a], "-m") && a + 1 < argc)   use_coll = strcmp(argv[++a], "p2p") != 0;
-        else if (!strcmp(argv[a], "--dump") && a + 1 < argc) dump = argv[++a];
-        else if (!strcmp(argv[a], "--noverify"))           verify = 0;
-        else {
-            if (my_rank == 0) fprintf(stderr, "usage: mpirun -np P %s -n N [-m p2p|coll] [--dump f] [--noverify]\n", argv[0]);
-            MPI_Finalize(); return 1;
-        }
-    }
+    MPI_Init(&argc, &argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &myrank);
+    MPI_Comm_size(MPI_COMM_WORLD, &p);
+
+    int n        = (argc > 1) ? atoi(argv[1]) : 2000;            /* matrix size          */
+    int use_coll = (argc > 2) && strcmp(argv[2], "coll") == 0;   /* p2p or coll          */
+    char *file   = (argc > 3) ? argv[3] : NULL;                  /* optional sample file */
+    int tag = 0;
 
     /* ---- domain decomposition: rows and offsets of every rank ---- */
-    int *rows = (int *)malloc(comm_sz * sizeof(int));
-    int *off  = (int *)malloc(comm_sz * sizeof(int));
-    int *cnt  = (int *)malloc(comm_sz * sizeof(int));   /* element counts */
-    int *disp = (int *)malloc(comm_sz * sizeof(int));   /* element offsets */
-    for (int r = 0, o = 0; r < comm_sz; r++) {
-        rows[r] = N / comm_sz + (r < N % comm_sz ? 1 : 0);
-        off[r]  = o;  o += rows[r];
-        cnt[r]  = rows[r] * N;
-        disp[r] = off[r] * N;
+    int *cnt = malloc(p * sizeof(int));     /* numbers sent to each rank (rows * n) */
+    int *disp = malloc(p * sizeof(int));     /* where each block starts in A and C   */
+    for (int r = 0, row = 0; r < p; r++) {
+        int rows_r = n / p + (r < n % p ? 1 : 0);   /* first n % p ranks get one extra row */
+        cnt[r]  = rows_r * n;
+        disp[r] = row * n;
+        row += rows_r;
     }
-    const int my_rows = rows[my_rank];
+    int rows = cnt[myrank] / n;                 /* my number of rows */
 
-    /* ---- allocation ----
-     * root: full A, B, C (its own block is the first block of A and C)
-     * others: their A block, a full copy of B, their C block            */
-    size_t full  = (size_t)N * N * sizeof(real);
-    size_t block = (size_t)my_rows * N * sizeof(real);
-    real *A, *B, *C;
-    B = (real *)xmalloc(full);
-    if (my_rank == 0) {
-        A = (real *)xmalloc(full);
-        C = (real *)xmalloc(full);
-        fill_matrix_rows(A, 0, 0, N, N);
-        fill_matrix_rows(B, 1, 0, N, N);
-    } else {
-        A = (real *)xmalloc(block);
-        C = (real *)xmalloc(block);
+    /* rank 0 holds the full matrices; the others hold their rows of A and C */
+    real *A = new_matrix(myrank == 0 ? n : rows, n);
+    real *C = new_matrix(myrank == 0 ? n : rows, n);
+    real *B = new_matrix(n, n);            /* everyone needs all of B */
+    if (myrank == 0) {
+        fill_matrix(A, 0, 0, n, n);
+        fill_matrix(B, 1, 0, n, n);
     }
+
+    MPI_Barrier(MPI_COMM_WORLD);
+    double start = MPI_Wtime();
 
     /* ================= 1. distribution of A and B ================= */
-    MPI_Barrier(MPI_COMM_WORLD);
-    double t_start = MPI_Wtime();
     if (use_coll) {
-        MPI_Bcast(B, N * N, MPI_REAL_T, 0, MPI_COMM_WORLD);
-        MPI_Scatterv(A, cnt, disp, MPI_REAL_T,
-                     my_rank == 0 ? MPI_IN_PLACE : (void *)A, cnt[my_rank], MPI_REAL_T,
+        MPI_Bcast(B, n * n, MPI_REAL_TYPE, 0, MPI_COMM_WORLD);
+        MPI_Scatterv(A, cnt, disp, MPI_REAL_TYPE,
+                     myrank == 0 ? MPI_IN_PLACE : A, cnt[myrank], MPI_REAL_TYPE,
                      0, MPI_COMM_WORLD);
-    } else if (my_rank == 0) {
-        for (int dest = 1; dest < comm_sz; dest++) {
-            MPI_Send(&A[(size_t)disp[dest]], cnt[dest], MPI_REAL_T, dest, TAG_A, MPI_COMM_WORLD);
-            MPI_Send(B, N * N, MPI_REAL_T, dest, TAG_B, MPI_COMM_WORLD);
+    } else if (myrank != 0) {
+        MPI_Recv(A, rows * n, MPI_REAL_TYPE, 0, tag, MPI_COMM_WORLD, &status);
+        MPI_Recv(B, n * n, MPI_REAL_TYPE, 0, tag, MPI_COMM_WORLD, &status);
+    } else {
+        for (int i = 1; i < p; i++) {
+            MPI_Send(&A[disp[i]], cnt[i], MPI_REAL_TYPE, i, tag, MPI_COMM_WORLD);
+            MPI_Send(B, n * n, MPI_REAL_TYPE, i, tag, MPI_COMM_WORLD);
         }
-    } else {
-        MPI_Recv(A, cnt[my_rank], MPI_REAL_T, 0, TAG_A, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
-        MPI_Recv(B, N * N, MPI_REAL_T, 0, TAG_B, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
     }
     MPI_Barrier(MPI_COMM_WORLD);
-    double t_dist_end = MPI_Wtime();
+    double t1 = MPI_Wtime();
 
-    /* ================= 2. local computation ================= */
-    double tc0 = MPI_Wtime();
-    matmul_rows_blocked(A, B, C, my_rows, N);
-    double my_comp = MPI_Wtime() - tc0;
+    /* ================= 2. computation of my rows of C ================= */
+    double my_start = MPI_Wtime();
+    matmul_rows_blocked(A, B, C, rows, n);
+    double my_comp = MPI_Wtime() - my_start;
     MPI_Barrier(MPI_COMM_WORLD);
-    double t_comp_end = MPI_Wtime();
+    double t2 = MPI_Wtime();
 
-    /* ================= 3. gathering of C ================= */
+    /* ================= 3. gathering of C on rank 0 ================= */
     if (use_coll) {
-        MPI_Gatherv(my_rank == 0 ? MPI_IN_PLACE : (void *)C, cnt[my_rank], MPI_REAL_T,
-                    C, cnt, disp, MPI_REAL_T, 0, MPI_COMM_WORLD);
-    } else if (my_rank == 0) {
-        for (int src = 1; src < comm_sz; src++)
-            MPI_Recv(&C[(size_t)disp[src]], cnt[src], MPI_REAL_T, src, TAG_C,
-                     MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        MPI_Gatherv(myrank == 0 ? MPI_IN_PLACE : C, cnt[myrank], MPI_REAL_TYPE,
+                    C, cnt, disp, MPI_REAL_TYPE, 0, MPI_COMM_WORLD);
+    } else if (myrank != 0) {
+        MPI_Send(C, rows * n, MPI_REAL_TYPE, 0, tag, MPI_COMM_WORLD);
     } else {
-        MPI_Send(C, cnt[my_rank], MPI_REAL_T, 0, TAG_C, MPI_COMM_WORLD);
+        for (int i = 1; i < p; i++)
+            MPI_Recv(&C[disp[i]], cnt[i], MPI_REAL_TYPE, i, tag, MPI_COMM_WORLD, &status);
     }
     MPI_Barrier(MPI_COMM_WORLD);
-    double t_end = MPI_Wtime();
+    double end = MPI_Wtime();
 
-    /* ---- statistics with collective reductions ---- */
+    /* EXTRA (not required by the project PDF): slowest and fastest compute time -> load imbalance */
     double comp_max, comp_min;
     MPI_Reduce(&my_comp, &comp_max, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
     MPI_Reduce(&my_comp, &comp_min, 1, MPI_DOUBLE, MPI_MIN, 0, MPI_COMM_WORLD);
 
-    if (my_rank == 0) {
-        double t_dist   = t_dist_end - t_start;
-        double t_gather = t_end - t_comp_end;
-        /* bytes that actually cross process boundaries */
-        double moved = ((double)(comm_sz - 1) * N * N          /* B copies  */
-                      + 2.0 * (double)(N - rows[0]) * N)        /* A and C   */
-                      * sizeof(real);
-        printf(" decomposition   : %d ranks, rows/rank = %d..%d\n",
-               comm_sz, rows[comm_sz - 1], rows[0]);
-        printf(" distribution    : %.4f s   gather: %.4f s   data moved: %.1f MB\n",
-               t_dist, t_gather, moved / 1048576.0);
-        printf(" compute max/min : %.4f / %.4f s   (load imbalance %.2f %%)\n",
-               comp_max, comp_min, comp_max > 0 ? 100.0 * (comp_max - comp_min) / comp_max : 0.0);
-
-        result_t r;
-        result_init(&r, "mpi", use_coll ? "coll" : "p2p", N);
-        r.procs   = comm_sz;
-        r.t_total = t_end - t_start;
-        r.t_comp  = t_comp_end - t_dist_end;      /* slowest rank + barrier */
-        r.t_comm  = t_dist + t_gather;
-        r.checksum = checksum_matrix(C, N);
-        r.pass = verify ? verify_result(C, N, &r.max_rel_err) : 1;
-        result_print(&r);
-        if (dump) dump_sample_rows(dump, use_coll ? "mpi_coll" : "mpi_p2p", C, N);
-        if (!r.pass) MPI_Abort(MPI_COMM_WORLD, 2);
+    if (myrank == 0) {
+        double t_comm = (t1 - start) + (end - t2);    /* distribution + gathering */
+        double t_comp = t2 - t1;                      /* computation              */
+        printf("MPI         n = %d, processes = %d, mode = %s\n", n, p, use_coll ? "coll" : "p2p");
+        printf("Time        = %.4f s  (%.2f GFLOP/s)\n", end - start, 2.0 * n * n * (double)n / (end - start) * 1e-9);
+        printf("Comp / Comm = %.4f s / %.4f s  (comm/comp = %.4f)\n", t_comp, t_comm, t_comm / t_comp);
+        /* EXTRA: load imbalance */
+        printf("Compute max / min = %.4f / %.4f s  (load imbalance %.1f %%)\n",
+               comp_max, comp_min, 100.0 * (comp_max - comp_min) / comp_max);
+        printf("Result      = %s\n", check_result(C, n) ? "PASSED" : "FAILED");
+        if (file) save_sample_rows(file, use_coll ? "mpi_coll" : "mpi_p2p", C, n);
     }
 
-    free(A); free(B); free(C);
-    free(rows); free(off); free(cnt); free(disp);
+    free(A); free(B); free(C); free(cnt); free(disp);
     MPI_Finalize();
     return 0;
 }

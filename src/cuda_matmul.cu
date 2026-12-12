@@ -1,117 +1,194 @@
 /*
- * cuda_matmul.cu  --  4. CUDA GPU version (stand-alone program)
- * ---------------------------------------------------------------------------
- * Runs one kernel / block-size configuration of cuda_kernels.cu on the whole
- * matrix and reports
- *     - host -> device transfer time   (cudaEvent)
- *     - kernel time                    (cudaEvent)
- *     - device -> host transfer time   (cudaEvent)
- *     - theoretical occupancy of the configuration
+ * cuda_matmul.cu  --  4. CUDA version (GPU)
+ * ----------------------------------------------------------------------------
+ * One GPU thread computes one element of C. Threads form 2-D blocks of
+ * block x block threads (16x16 or 32x32), and the blocks form a 2-D grid:
+ *     col = blockIdx.x * blockDim.x + threadIdx.x
+ *     row = blockIdx.y * blockDim.y + threadIdx.y
  *
- * Build : nvcc -O3 -arch=sm_89 -o cuda_matmul cuda_matmul.cu cuda_kernels.cu
- * Run   : ./cuda_matmul -n 4000 [-k naive|uncoalesced|tiled] [-b 16|32]
- *                       [--pinned] [--dump file] [--noverify]
- *         ./cuda_matmul --info        (device + occupancy table only)
+ * Kernels:
+ *   naive        reads A and B from global memory; neighbour threads read
+ *                neighbour addresses of B and C (coalesced access)
+ *   uncoalesced  same maths with x and y swapped: neighbour threads touch
+ *                addresses n apart (used to measure the value of coalescing)
+ *   tiled        shared-memory tiling: a block loads a tile of A and of B
+ *                into __shared__ memory and reuses it TILE times
+ *
+ * Measured: host-to-device copy, kernel time, device-to-host copy (cudaEvent),
+ * and the theoretical occupancy of the chosen kernel and block size.
+ *
+ * Long kernels: on Windows/WSL a kernel that runs longer than about 2 s is
+ * stopped by the display watchdog, so C is computed in slabs of rows with
+ * one kernel launch per slab.
+ *
+ * Build: nvcc -O3 -arch=sm_89 -o cuda_matmul cuda_matmul.cu
+ * Run  : ./cuda_matmul 2000 tiled 16              (n, kernel, block size)
+ *        ./cuda_matmul 2000 naive 32
+ *        ./cuda_matmul 2000 tiled 16 pinned       (page-locked host memory, EXTRA)
+ *        ./cuda_matmul 2000 tiled 16 pageable cuda.bin   (..., file for compare_accuracy)
  */
-#include "cuda_kernels.h"
+#include "common.h"
+#include <cuda_runtime.h>
 
-static int kernel_from_name(const char *s)
+/* ---------- 1. naive kernel: global memory, coalesced ---------- */
+__global__ void matmul_naive(const real *A, const real *B, real *C, int n, int row0, int rows)
 {
-    if (!strcmp(s, "naive"))       return KERNEL_NAIVE;
-    if (!strcmp(s, "uncoalesced")) return KERNEL_UNCOALESCED;
-    if (!strcmp(s, "tiled"))       return KERNEL_TILED;
-    return -1;
+    int col = blockIdx.x * blockDim.x + threadIdx.x;
+    int row = row0 + blockIdx.y * blockDim.y + threadIdx.y;
+    if (row < rows && col < n) {
+        real sum = 0;
+        for (int k = 0; k < n; k++)
+            sum += A[(size_t)row * n + k] * B[(size_t)k * n + col];
+        C[(size_t)row * n + col] = sum;
+    }
 }
 
-static void print_occupancy_table(void)
+/* ---------- 2. uncoalesced kernel: x and y swapped ---------- */
+__global__ void matmul_uncoalesced(const real *A, const real *B, real *C, int n, int row0, int rows)
 {
-    const int kernels[3] = { KERNEL_NAIVE, KERNEL_UNCOALESCED, KERNEL_TILED };
-    const int blocks[3]  = { 8, 16, 32 };
-    printf(" %-12s %5s %5s %6s %6s %6s %6s %8s  %s\n", "kernel", "block", "regs",
-           "smem", "blk/SM", "warps", "max", "occup.", "limited by");
-    for (int a = 0; a < 3; a++)
-        for (int b = 0; b < 3; b++) {
-            gpu_occupancy_t o;
-            if (gpu_occupancy(kernels[a], blocks[b], &o) != 0) continue;
-            printf(" %-12s %2dx%-2d %5d %6d %6d %6d %6d %7.1f%%  %s\n",
-                   gpu_kernel_name(kernels[a]), blocks[b], blocks[b], o.regs_per_thread,
-                   o.static_smem, o.active_blocks_per_sm, o.active_warps_per_sm,
-                   o.max_warps_per_sm, 100.0 * o.occupancy, o.limiter);
-            printf("OCC,%s,%s,%d,%d,%d,%d,%d,%d,%.4f,%s\n", gpu_kernel_name(kernels[a]),
-                   REAL_NAME, blocks[b], o.regs_per_thread, o.static_smem,
-                   o.active_blocks_per_sm, o.active_warps_per_sm, o.max_warps_per_sm,
-                   o.occupancy, o.limiter);
-        }
+    int row = row0 + blockIdx.y * blockDim.y + threadIdx.x;
+    int col = blockIdx.x * blockDim.x + threadIdx.y;
+    if (row < rows && col < n) {
+        real sum = 0;
+        for (int k = 0; k < n; k++)
+            sum += A[(size_t)row * n + k] * B[(size_t)k * n + col];
+        C[(size_t)row * n + col] = sum;
+    }
 }
+
+/* ---------- 3. tiled kernel: shared memory ---------- */
+template <int TILE>
+__global__ void matmul_tiled(const real *A, const real *B, real *C, int n, int row0, int rows)
+{
+    __shared__ real As[TILE][TILE];            /* tile of A in on-chip memory */
+    __shared__ real Bs[TILE][TILE];            /* tile of B in on-chip memory */
+
+    int tx = threadIdx.x, ty = threadIdx.y;
+    int row = row0 + blockIdx.y * TILE + ty;
+    int col = blockIdx.x * TILE + tx;
+    real sum = 0;
+
+    for (int t = 0; t < n; t += TILE) {
+        /* each thread loads one element of A and one of B (0 outside the matrix) */
+        As[ty][tx] = (row < rows && t + tx < n) ? A[(size_t)row * n + t + tx] : 0;
+        Bs[ty][tx] = (t + ty < n && col < n) ? B[(size_t)(t + ty) * n + col] : 0;
+        __syncthreads();                       /* wait until the tile is loaded */
+
+        for (int k = 0; k < TILE; k++)
+            sum += As[ty][k] * Bs[k][tx];
+        __syncthreads();                       /* wait before the next tile is loaded */
+    }
+    if (row < rows && col < n)
+        C[(size_t)row * n + col] = sum;
+}
+
+typedef void (*kernel_t)(const real *, const real *, real *, int, int, int);
 
 int main(int argc, char *argv[])
 {
-    int N = 2000, block = 16, verify = 1, pinned = 0, info_only = 0;
-    int kernel = KERNEL_TILED;
-    const char *dump = NULL;
-    for (int a = 1; a < argc; a++) {
-        if (!strcmp(argv[a], "-n") && a + 1 < argc)        N = atoi(argv[++a]);
-        else if (!strcmp(argv[a], "-b") && a + 1 < argc)   block = atoi(argv[++a]);
-        else if (!strcmp(argv[a], "-k") && a + 1 < argc)   kernel = kernel_from_name(argv[++a]);
-        else if (!strcmp(argv[a], "--dump") && a + 1 < argc) dump = argv[++a];
-        else if (!strcmp(argv[a], "--pinned"))             pinned = 1;
-        else if (!strcmp(argv[a], "--noverify"))           verify = 0;
-        else if (!strcmp(argv[a], "--info"))               info_only = 1;
-        else kernel = -1;
-    }
-    if (kernel < 0 || (block != 8 && block != 16 && block != 32)) {
-        fprintf(stderr, "usage: %s -n N [-k naive|uncoalesced|tiled] [-b 8|16|32] [--pinned] [--dump f] [--noverify] [--info]\n", argv[0]);
-        return 1;
-    }
-    if (gpu_select_device(0) == 0) { fprintf(stderr, "No CUDA device found\n"); return 1; }
-    gpu_print_device();
-    if (info_only) { print_occupancy_table(); return 0; }
+    int n        = (argc > 1) ? atoi(argv[1]) : 2000;                     /* matrix size     */
+    char *kernel = (argc > 2) ? argv[2] : (char *)"tiled";                /* which kernel    */
+    int block    = (argc > 3) ? atoi(argv[3]) : 16;                       /* 16 or 32        */
+    int pinned   = (argc > 4) && strcmp(argv[4], "pinned") == 0;          /* pinned memory (EXTRA) */
+    char *file   = (argc > 5) ? argv[5] : NULL;                           /* sample file     */
+    if (block != 16 && block != 32) block = 16;
+    size_t size = (size_t)n * n * sizeof(real);
 
-    size_t bytes = (size_t)N * N * sizeof(real);
-    real *A = (real *)xmalloc(bytes), *B = (real *)xmalloc(bytes), *C = (real *)xmalloc(bytes);
-    fill_matrix_rows(A, 0, 0, N, N);
-    fill_matrix_rows(B, 1, 0, N, N);
-    if (pinned && (gpu_pin(A, bytes) || gpu_pin(B, bytes) || gpu_pin(C, bytes))) {
-        fprintf(stderr, "warning: cudaHostRegister failed, using pageable memory\n");
-        pinned = 0;
+    /* host (CPU) matrices */
+    real *h_A = new_matrix(n, n);
+    real *h_B = new_matrix(n, n);
+    real *h_C = new_matrix(n, n);
+    fill_matrix(h_A, 0, 0, n, n);
+    fill_matrix(h_B, 1, 0, n, n);
+    /* EXTRA (not required by the project PDF): pinned (page-locked) host memory makes the copies faster.
+     * Used only in report Figure 4. */
+    if (pinned) {
+        cudaHostRegister(h_A, size, cudaHostRegisterDefault);
+        cudaHostRegister(h_B, size, cudaHostRegisterDefault);
+        cudaHostRegister(h_C, size, cudaHostRegisterDefault);
     }
 
-    /* warm-up launch on a small problem: loads the kernel module so the
-     * one-time start-up cost is not included in the measurement          */
-    {
-        gpu_times_t w;
-        int n0 = 2 * block;
-        gpu_matmul(A, B, C, n0, n0, kernel, block, &w);
+    /* device (GPU) matrices */
+    real *d_A, *d_B, *d_C;
+    cudaMalloc(&d_A, size);
+    cudaMalloc(&d_B, size);
+    cudaMalloc(&d_C, size);
+
+    /* pick the kernel */
+    kernel_t kern;
+    double work_per_launch;                    /* floating-point operations per launch */
+    if (strcmp(kernel, "naive") == 0)            { kern = matmul_naive;       work_per_launch = 1e10; }
+    else if (strcmp(kernel, "uncoalesced") == 0) { kern = matmul_uncoalesced; work_per_launch = 2e9;  }
+    else if (block == 32)                        { kern = matmul_tiled<32>;   work_per_launch = 4e10; }
+    else                                         { kern = matmul_tiled<16>;   work_per_launch = 4e10; }
+
+    /* rows per launch, so that no single launch runs longer than the watchdog allows */
+    int slab = (int)(work_per_launch / (2.0 * n * (double)n));
+    slab = (slab / block) * block;
+    if (slab < block) slab = block;
+    if (slab > n)     slab = n;
+
+    dim3 threadsPerBlock(block, block);
+
+    kern<<<1, threadsPerBlock>>>(d_A, d_B, d_C, block, 0, block);   /* warm-up (not timed) */
+    cudaDeviceSynchronize();
+
+    cudaEvent_t e0, e1, e2, e3;
+    cudaEventCreate(&e0); cudaEventCreate(&e1); cudaEventCreate(&e2); cudaEventCreate(&e3);
+
+    /* copy A and B to the GPU */
+    cudaEventRecord(e0);
+    cudaMemcpy(d_A, h_A, size, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_B, h_B, size, cudaMemcpyHostToDevice);
+    cudaEventRecord(e1);
+
+    /* launch the kernel, one slab of rows at a time */
+    int launches = 0;
+    for (int row0 = 0; row0 < n; row0 += slab) {
+        int h = (n - row0 < slab) ? n - row0 : slab;
+        dim3 numBlocks((n + block - 1) / block, (h + block - 1) / block);
+        kern<<<numBlocks, threadsPerBlock>>>(d_A, d_B, d_C, n, row0, n);
+        launches++;
+    }
+    cudaEventRecord(e2);
+
+    /* copy C back to the CPU */
+    cudaMemcpy(h_C, d_C, size, cudaMemcpyDeviceToHost);
+    cudaEventRecord(e3);
+    cudaEventSynchronize(e3);
+
+    float h2d, kt, d2h;
+    cudaEventElapsedTime(&h2d, e0, e1);
+    cudaEventElapsedTime(&kt,  e1, e2);
+    cudaEventElapsedTime(&d2h, e2, e3);
+
+    /* theoretical occupancy = active warps per SM / maximum warps per SM */
+    cudaDeviceProp prop;
+    cudaFuncAttributes attr;
+    int blocksPerSM;
+    cudaGetDeviceProperties(&prop, 0);
+    cudaFuncGetAttributes(&attr, kern);
+    cudaOccupancyMaxActiveBlocksPerMultiprocessor(&blocksPerSM, kern, block * block, 0);
+    int active_warps = blocksPerSM * block * block / 32;
+    int max_warps    = prop.maxThreadsPerMultiProcessor / 32;
+
+    printf("CUDA        n = %d, kernel = %s, block = %dx%d, %s memory, %d launch(es)\n",
+           n, kernel, block, block, pinned ? "pinned" : "pageable", launches);
+    printf("H2D copy    = %.4f s\n", h2d / 1000);
+    printf("Kernel      = %.4f s  (%.2f GFLOP/s)\n", kt / 1000, 2.0 * n * n * (double)n / (kt / 1000) * 1e-9);
+    printf("D2H copy    = %.4f s\n", d2h / 1000);
+    printf("Total       = %.4f s\n", (h2d + kt + d2h) / 1000);
+    printf("Occupancy   = %.0f%%  (%d blocks/SM, %d regs/thread, %d B shared/block)\n",
+           100.0 * active_warps / max_warps, blocksPerSM, attr.numRegs, (int)attr.sharedSizeBytes);
+    printf("Result      = %s\n", check_result(h_C, n) ? "PASSED" : "FAILED");
+    if (file) {
+        char name[32];
+        snprintf(name, sizeof name, "cuda_%s%d", kernel, block);
+        save_sample_rows(file, name, h_C, n);
     }
 
-    gpu_times_t t;
-    if (gpu_matmul(A, B, C, N, N, kernel, block, &t) != 0) return 3;
-
-    gpu_occupancy_t o;
-    gpu_occupancy(kernel, block, &o);
-    printf(" kernel launches : %d (row slabs)   pinned host memory: %s\n", t.launches, pinned ? "yes" : "no");
-    printf(" occupancy       : %.1f%% (%d blocks x %d threads / SM, %d regs/thread, %d B smem/block, limited by %s)\n",
-           100.0 * o.occupancy, o.active_blocks_per_sm, o.threads_per_block,
-           o.regs_per_thread, o.static_smem, o.limiter);
-    printf(" kernel GFLOP/s  : %.2f\n", 2.0 * N * (double)N * N / t.kernel * 1e-9);
-
-    char variant[48];
-    snprintf(variant, sizeof variant, "%s%s", gpu_kernel_name(kernel), pinned ? "-pinned" : "");
-    result_t r;
-    result_init(&r, "cuda", variant, N);
-    r.block   = block;
-    r.t_h2d = t.h2d; r.t_kernel = t.kernel; r.t_d2h = t.d2h;
-    r.t_comp  = t.kernel;
-    r.t_total = t.h2d + t.kernel + t.d2h;
-    r.checksum = checksum_matrix(C, N);
-    r.pass = verify ? verify_result(C, N, &r.max_rel_err) : 1;
-    result_print(&r);
-    if (dump) {
-        char tag[32];
-        snprintf(tag, sizeof tag, "cuda_%s%d", gpu_kernel_name(kernel), block);
-        dump_sample_rows(dump, tag, C, N);
-    }
-    if (pinned) { gpu_unpin(A); gpu_unpin(B); gpu_unpin(C); }
-    free(A); free(B); free(C);
-    return r.pass ? 0 : 2;
+    if (pinned) { cudaHostUnregister(h_A); cudaHostUnregister(h_B); cudaHostUnregister(h_C); }   /* EXTRA */
+    cudaFree(d_A); cudaFree(d_B); cudaFree(d_C);
+    free(h_A); free(h_B); free(h_C);
+    return 0;
 }

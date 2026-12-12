@@ -1,144 +1,123 @@
 /*
- * omp_matmul.c  --  2. OpenMP shared-memory version
- * ---------------------------------------------------------------------------
- * Fork-join loop parallelism (Lecture 3): the master thread forks a team at
- * "#pragma omp parallel for", the iterations of the outer loop are shared
- * among the threads and the team joins at the implicit barrier.
+ * omp_matmul.c  --  2. OpenMP version (shared memory)
+ * ----------------------------------------------------------------------------
+ * Fork-join: at "#pragma omp parallel for" the main thread starts a team of
+ * threads, the loop iterations are shared among them, and all threads wait
+ * at the end of the loop.
  *
- * Kernels (-k):
- *   blocked (default) "#pragma omp parallel for collapse(2)" over the
- *                   (row-tile, column-tile) pairs of C.  Every thread runs
- *                   the same cache-blocked kernel as the sequential code on
- *                   its own tiles -> no data races (each C tile is written
- *                   by exactly one thread) and bit-identical results.
- *   rows            "#pragma omp parallel for" over the single rows i of C
- *                   with the plain (unblocked) i-k-j body: simplest possible
- *                   parallelisation, but memory-bandwidth bound for big N.
- *   dot             each C[i][j] is a dot product computed with
- *                   "#pragma omp simd reduction(+:sum)" on B transposed,
- *                   while the (i,j) iteration space is shared with
- *                   "parallel for collapse(2)".  The reduction re-associates
- *                   the additions, which changes the rounding (see report).
+ *   parallel for   : the tiles of C are shared among the threads
+ *   reduction      : sum of C[i][j]^2 (Frobenius norm), and the dot kernel
+ *   schedule types : static / dynamic / guided with a chosen chunk size
+ *   thread scaling : the number of threads is a command-line argument
  *
- * The schedule clause is "schedule(runtime)" and the kind/chunk are chosen
- * on the command line through omp_set_schedule(), so one binary is used to
- * compare static / dynamic / guided (Lecture 3, FOR directive SCHEDULE).
+ * Kernels:
+ *   blocked  parallel for over the tiles (default)                <- REQUIRED
+ *   rows     parallel for over single rows, plain i-k-j loop     <- EXTRA
+ *   dot      each C[i][j] is a dot product with "omp simd reduction" <- EXTRA
+ * The EXTRA kernels are not required by the project PDF. They are used in the
+ * report: rows in Figure 2, dot in Figure 2 and Table 9 (accuracy).
  *
- * A thread-level "reduction(+:...)" is also used to compute the Frobenius
- * norm of C in parallel.
- *
- * Build : gcc -O3 -march=native -fopenmp -o omp_matmul omp_matmul.c -lm
- * Run   : ./omp_matmul -n 4000 -t 8 [-s static|dynamic|guided] [-c chunk]
- *                      [-k blocked|rows|dot] [--dump file] [--noverify]
- *         (OMP_NUM_THREADS is overridden by -t when given)
+ * Build: gcc -O3 -march=native -fopenmp -o omp_matmul omp_matmul.c -lm
+ * Run  : ./omp_matmul 2000 4                     (n, threads)
+ *        ./omp_matmul 2000 4 dynamic 1           (n, threads, schedule, chunk)
+ *        ./omp_matmul 2000 4 static 0 dot        (..., kernel)
+ *        ./omp_matmul 2000 4 static 0 blocked omp.bin   (..., file for compare_accuracy)
+ *        chunk 0 = OpenMP default chunk size
  */
 #include "common.h"
 #include <omp.h>
 
-static void matmul_omp_blocked(const real *A, const real *B, real *C, int N)
+/* Parallel for over the tiles. collapse(2) joins the two loops into one list
+ * of tiles. Each tile is written by one thread only, so there is no data race. */
+static void multiply_blocked(const real *A, const real *B, real *C, int n)
 {
-    const int ti_n = tiles_i(N), tj_n = tiles_j(N);
-    /* collapse(2): the ti_n * tj_n independent tiles form ONE iteration
-     * space that the schedule distributes among the threads.            */
-    #pragma omp parallel for collapse(2) schedule(runtime) default(none) shared(A, B, C, N, ti_n, tj_n)
-    for (int ti = 0; ti < ti_n; ti++)
-        for (int tj = 0; tj < tj_n; tj++)
-            matmul_tile_id(A, B, C, ti, tj, N, N);
+    int tiles_i = num_tiles(n, TILE_I);
+    int tiles_j = num_tiles(n, TILE_J);
+    int ti, tj;
+    #pragma omp parallel for collapse(2) schedule(runtime) shared(A, B, C, n, tiles_i, tiles_j) private(ti, tj)
+    for (ti = 0; ti < tiles_i; ti++)
+        for (tj = 0; tj < tiles_j; tj++)
+            multiply_tile_id(A, B, C, ti, tj, n, n);
 }
 
-static void matmul_omp_rows(const real *A, const real *B, real *C, int N)
+/* EXTRA (not required by the project PDF): report Figure 2.
+ * Parallel for over single rows of C, plain i-k-j loop (no tiling). */
+static void multiply_rows_omp(const real *A, const real *B, real *C, int n)
 {
-    /* i is private automatically (loop variable of an omp for);
-     * A, B, C, N are shared - threads only READ A and B and each thread
-     * WRITES a disjoint set of rows of C.                                */
-    #pragma omp parallel for schedule(runtime) default(none) shared(A, B, C, N)
-    for (int i = 0; i < N; i++)
-        matmul_rows_ikj(A, B, C, i, i + 1, N);
+    int i;
+    #pragma omp parallel for schedule(runtime) shared(A, B, C, n) private(i)
+    for (i = 0; i < n; i++)
+        multiply_rows_ikj(&A[IDX(i, 0, n)], B, &C[IDX(i, 0, n)], 1, n);
 }
 
-static void matmul_omp_dot(const real *A, const real *B, real *C, int N)
+/* EXTRA (not required by the project PDF): report Figure 2 and Table 9.
+ * Dot-product kernel: B is transposed, then each C[i][j] is a dot product.
+ * "omp simd reduction" keeps partial sums in vector lanes and adds them at
+ * the end, which changes the order of the additions (accuracy study).      */
+static void multiply_dot(const real *A, const real *B, real *C, int n)
 {
-    real *BT = (real *)xmalloc((size_t)N * N * sizeof(real));
+    real *BT = new_matrix(n, n);
+    int i, j;
+    #pragma omp parallel for shared(B, BT, n) private(i, j)
+    for (i = 0; i < n; i++)
+        for (j = 0; j < n; j++)
+            BT[IDX(j, i, n)] = B[IDX(i, j, n)];
 
-    /* parallel transpose so that B is read with unit stride */
-    #pragma omp parallel for schedule(static) default(none) shared(B, BT, N)
-    for (int i = 0; i < N; i++)
-        for (int j = 0; j < N; j++)
-            BT[IDX(j, i, N)] = B[IDX(i, j, N)];
-
-    #pragma omp parallel for collapse(2) schedule(runtime) default(none) shared(A, BT, C, N)
-    for (int i = 0; i < N; i++)
-        for (int j = 0; j < N; j++) {
-            const real *a = &A[IDX(i, 0, N)];
-            const real *b = &BT[IDX(j, 0, N)];
+    #pragma omp parallel for collapse(2) schedule(runtime) shared(A, BT, C, n) private(i, j)
+    for (i = 0; i < n; i++)
+        for (j = 0; j < n; j++) {
             real sum = 0;
-            /* SIMD reduction: partial sums in vector lanes, combined at end */
             #pragma omp simd reduction(+:sum)
-            for (int k = 0; k < N; k++)
-                sum += a[k] * b[k];
-            C[IDX(i, j, N)] = sum;
+            for (int k = 0; k < n; k++)
+                sum += A[IDX(i, k, n)] * BT[IDX(j, k, n)];
+            C[IDX(i, j, n)] = sum;
         }
     free(BT);
 }
 
 int main(int argc, char *argv[])
 {
-    int N = 2000, threads = omp_get_max_threads(), chunk = 0, verify = 1;
-    const char *sched = "static", *kernel = "blocked", *dump = NULL;
-    for (int a = 1; a < argc; a++) {
-        if (!strcmp(argv[a], "-n") && a + 1 < argc)        N = atoi(argv[++a]);
-        else if (!strcmp(argv[a], "-t") && a + 1 < argc)   threads = atoi(argv[++a]);
-        else if (!strcmp(argv[a], "-s") && a + 1 < argc)   sched = argv[++a];
-        else if (!strcmp(argv[a], "-c") && a + 1 < argc)   chunk = atoi(argv[++a]);
-        else if (!strcmp(argv[a], "-k") && a + 1 < argc)   kernel = argv[++a];
-        else if (!strcmp(argv[a], "--dump") && a + 1 < argc) dump = argv[++a];
-        else if (!strcmp(argv[a], "--noverify"))           verify = 0;
-        else { fprintf(stderr, "usage: %s -n N -t T [-s static|dynamic|guided] [-c chunk] [-k blocked|rows|dot] [--dump f] [--noverify]\n", argv[0]); return 1; }
-    }
+    int n        = (argc > 1) ? atoi(argv[1]) : 2000;     /* matrix size          */
+    int threads  = (argc > 2) ? atoi(argv[2]) : 4;        /* number of threads    */
+    char *sched  = (argc > 3) ? argv[3] : "static";       /* schedule type        */
+    int chunk    = (argc > 4) ? atoi(argv[4]) : 0;        /* chunk size           */
+    char *kernel = (argc > 5) ? argv[5] : "blocked";      /* which kernel (only "blocked" is required) */
+    char *file   = (argc > 6) ? argv[6] : NULL;           /* optional sample file */
 
-    omp_sched_t kind = omp_sched_static;
-    if (!strcmp(sched, "dynamic"))     kind = omp_sched_dynamic;
-    else if (!strcmp(sched, "guided")) kind = omp_sched_guided;
-    else if (strcmp(sched, "static"))  { fprintf(stderr, "unknown schedule %s\n", sched); return 1; }
-    omp_set_schedule(kind, chunk);       /* chunk <= 0 -> implementation default */
+    /* thread scaling: choose the number of threads */
     omp_set_num_threads(threads);
 
-    size_t bytes = (size_t)N * N * sizeof(real);
-    real *A = (real *)xmalloc(bytes), *B = (real *)xmalloc(bytes), *C = (real *)xmalloc(bytes);
+    /* schedule types: used by every schedule(runtime) loop */
+    if      (strcmp(sched, "dynamic") == 0) omp_set_schedule(omp_sched_dynamic, chunk);
+    else if (strcmp(sched, "guided")  == 0) omp_set_schedule(omp_sched_guided, chunk);
+    else                                    omp_set_schedule(omp_sched_static, chunk);
 
-    /* Parallel initialisation ("first touch": on multi-socket machines the
-     * pages are placed in the memory of the socket that touches them).   */
-    #pragma omp parallel for schedule(static)
-    for (int i = 0; i < N; i++) {
-        fill_matrix_rows(&A[IDX(i, 0, N)], 0, i, 1, N);
-        fill_matrix_rows(&B[IDX(i, 0, N)], 1, i, 1, N);
-    }
+    real *A = new_matrix(n, n);
+    real *B = new_matrix(n, n);
+    real *C = new_matrix(n, n);
+    fill_matrix(A, 0, 0, n, n);
+    fill_matrix(B, 1, 0, n, n);
 
-    char variant[64];
-    snprintf(variant, sizeof variant, "%s-%s-%d", kernel, sched, chunk);
-    result_t r;
-    result_init(&r, "omp", variant, N);
-    r.threads = threads;
+    double start = omp_get_wtime();
+    if      (strcmp(kernel, "rows") == 0) multiply_rows_omp(A, B, C, n);   /* EXTRA */
+    else if (strcmp(kernel, "dot")  == 0) multiply_dot(A, B, C, n);        /* EXTRA */
+    else                                  multiply_blocked(A, B, C, n);    /* REQUIRED (default) */
+    double end = omp_get_wtime();
 
-    double t0 = omp_get_wtime();
-    if (!strcmp(kernel, "dot"))       matmul_omp_dot(A, B, C, N);
-    else if (!strcmp(kernel, "rows")) matmul_omp_rows(A, B, C, N);
-    else                              matmul_omp_blocked(A, B, C, N);
-    double t1 = omp_get_wtime();
-    r.t_total = r.t_comp = t1 - t0;
+    /* reduction: each thread sums its part privately, OpenMP adds the parts */
+    double sum = 0.0;
+    long t;
+    #pragma omp parallel for reduction(+:sum) private(t)
+    for (t = 0; t < (long)n * n; t++)
+        sum += (double)C[t] * C[t];
 
-    /* Thread-level reduction: Frobenius norm ||C||_F computed in parallel */
-    double fro = 0.0;
-    #pragma omp parallel for reduction(+:fro) schedule(static)
-    for (long t = 0; t < (long)N * N; t++)
-        fro += (double)C[t] * (double)C[t];
-    printf(" ||C||_F (omp reduction) = %.10e   threads used = %d\n", sqrt(fro), threads);
-
-    r.checksum = checksum_matrix(C, N);
-    r.pass = verify ? verify_result(C, N, &r.max_rel_err) : 1;
-    result_print(&r);
-    if (dump) dump_sample_rows(dump, !strcmp(kernel, "dot") ? "omp_dot" : (!strcmp(kernel, "rows") ? "omp_rows" : "omp"), C, N);
+    printf("OpenMP      n = %d, threads = %d, schedule = %s,%d, kernel = %s\n", n, threads, sched, chunk, kernel);
+    printf("Time        = %.4f s  (%.2f GFLOP/s)\n", end - start, 2.0 * n * n * (double)n / (end - start) * 1e-9);
+    printf("||C||       = %.10e (reduction)\n", sqrt(sum));
+    printf("Result      = %s\n", check_result(C, n) ? "PASSED" : "FAILED");
+    if (file) save_sample_rows(file, strcmp(kernel, "blocked") == 0 ? "omp" :
+                               strcmp(kernel, "rows") == 0 ? "omp_rows" : "omp_dot", C, n);
 
     free(A); free(B); free(C);
-    return r.pass ? 0 : 2;
+    return 0;
 }
